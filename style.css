@@ -258,7 +258,7 @@ body {
 
 /* RESPONSIVE */
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
 
     .main-container {
         padding: 20px 10px;
@@ -307,8 +307,4 @@ body {
 
     transition: background-image 0.5s ease;
 
-}
-#mainIcon {
-    font-size: 200px !important;
-    margin: 25px 0;
 }
