@@ -255,6 +255,9 @@ function displayCurrentWeather(data, city, country) {
 
     let weather = getWeatherInfo(current.weather_code);
 
+    // CHANGE BACKGROUND
+    changeBackground(current.weather_code);
+
     document.getElementById("temperature").innerText =
         Math.round(current.temperature_2m) + "°C";
 
@@ -302,3 +305,29 @@ document.getElementById("searchForm").addEventListener("submit", function(event)
 
 
 searchCity("Colombo");
+// CHANGE BACKGROUND ACCORDING TO WEATHER
+
+function changeBackground(code) {
+
+    let background = document.getElementById("weatherBackground");
+
+    if (code === 0 || code === 1) {
+
+        background.style.backgroundImage =
+            "url('sunny.jpg')";
+
+    }
+    else if (code === 2 || code === 3 || code === 45 || code === 48) {
+
+        background.style.backgroundImage =
+            "url('cloudy.jpg')";
+
+    }
+    else {
+
+        background.style.backgroundImage =
+            "url('rain.jpg')";
+
+    }
+
+}

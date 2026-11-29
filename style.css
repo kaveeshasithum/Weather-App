@@ -299,3 +299,16 @@ body {
     }
 
 }
+.weather-background {
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    transition: background-image 0.5s ease;
+
+}
+#mainIcon {
+    font-size: 200px !important;
+    margin: 25px 0;
+}
