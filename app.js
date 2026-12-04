@@ -1,333 +1,426 @@
-
-// DATE AND TIME
-
-function updateDateTime() {
-
-    let now = new Date();
-
-    let date = now.toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric"
-    });
-
-    let time = now.toLocaleTimeString("en-US", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-    });
-
-    document.getElementById("date").innerText = date;
-
-    document.getElementById("time").innerText = time;
-
-}
-
-updateDateTime();
-
-setInterval(updateDateTime, 1000);
-
+// ==========================================================
 // WEATHER INFORMATION
-
+// ==========================================================
 
 function getWeatherInfo(code) {
 
-    let weather = {
+    // CLEAR SKY
 
-        0: {
+    if (code === 0) {
+
+        return {
             condition: "Clear Sky",
+            description: "The sky is clear with plenty of sunshine.",
             icon: "fa-sun",
-            description: "The sky is clear with plenty of sunshine."
-        },
+            background: "sunny.jpg"
+        };
 
-        1: {
-            condition: "Mainly Clear",
-            icon: "fa-cloud-sun",
-            description: "The weather is mainly clear."
-        },
+    }
 
-        2: {
+
+    // PARTLY CLOUDY
+
+    if (code === 1 || code === 2) {
+
+        return {
             condition: "Partly Cloudy",
+            description: "The sky is partly cloudy.",
             icon: "fa-cloud-sun",
-            description: "The sky is partly covered with clouds."
-        },
+            background: "cloudy.jpg"
+        };
 
-        3: {
-            condition: "Overcast",
+    }
+
+
+    // CLOUDY
+
+    if (code === 3) {
+
+        return {
+            condition: "Cloudy",
+            description: "The sky is overcast with clouds.",
             icon: "fa-cloud",
-            description: "The sky is covered with clouds."
-        },
+            background: "cloudy.jpg"
+        };
 
-        45: {
+    }
+
+
+    // FOG
+
+    if ([45, 48].includes(code)) {
+
+        return {
             condition: "Fog",
+            description: "Foggy weather conditions.",
             icon: "fa-smog",
-            description: "Foggy conditions are present."
-        },
+            background: "cloudy.jpg"
+        };
 
-        48: {
-            condition: "Fog",
-            icon: "fa-smog",
-            description: "Depositing fog is present."
-        },
+    }
 
-        51: {
-            condition: "Light Drizzle",
-            icon: "fa-cloud-rain",
-            description: "Light drizzle is falling."
-        },
 
-        53: {
+    // DRIZZLE
+
+    if ([51, 53, 55, 56, 57].includes(code)) {
+
+        return {
             condition: "Drizzle",
+            description: "Light rain or drizzle.",
             icon: "fa-cloud-rain",
-            description: "Moderate drizzle is falling."
-        },
+            background: "rain.jpg"
+        };
 
-        55: {
-            condition: "Heavy Drizzle",
+    }
+
+
+    // RAIN
+
+    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
+
+        return {
+            condition: "Rain",
+            description: "Rain is expected in this area.",
             icon: "fa-cloud-showers-heavy",
-            description: "Heavy drizzle is falling."
-        },
+            background: "rain.jpg"
+        };
 
-        61: {
-            condition: "Light Rain",
-            icon: "fa-cloud-rain",
-            description: "Light rain is falling."
-        },
+    }
 
-        63: {
-            condition: "Moderate Rain",
-            icon: "fa-cloud-showers-heavy",
-            description: "Moderate rain is falling."
-        },
 
-        65: {
-            condition: "Heavy Rain",
-            icon: "fa-cloud-showers-heavy",
-            description: "Heavy rain is falling."
-        },
+    // SNOW
 
-        71: {
-            condition: "Light Snow",
-            icon: "fa-snowflake",
-            description: "Light snow is falling."
-        },
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
 
-        73: {
+        return {
             condition: "Snow",
+            description: "Snowfall conditions.",
             icon: "fa-snowflake",
-            description: "Snow is falling."
-        },
+            background: "cloudy.jpg"
+        };
 
-        75: {
-            condition: "Heavy Snow",
-            icon: "fa-snowflake",
-            description: "Heavy snow is falling."
-        },
+    }
 
-        80: {
-            condition: "Rain Showers",
-            icon: "fa-cloud-rain",
-            description: "Rain showers are occurring."
-        },
 
-        81: {
-            condition: "Rain Showers",
-            icon: "fa-cloud-showers-heavy",
-            description: "Moderate rain showers are occurring."
-        },
+    // THUNDERSTORM
 
-        82: {
-            condition: "Heavy Rain Showers",
-            icon: "fa-cloud-showers-heavy",
-            description: "Violent rain showers are occurring."
-        },
+    if ([95, 96, 99].includes(code)) {
 
-        95: {
+        return {
             condition: "Thunderstorm",
+            description: "Thunderstorm with possible rain.",
             icon: "fa-cloud-bolt",
-            description: "Thunderstorm conditions are present."
-        },
+            background: "rain.jpg"
+        };
 
-        96: {
-            condition: "Thunderstorm",
-            icon: "fa-cloud-bolt",
-            description: "Thunderstorm with hail is possible."
-        },
+    }
 
-        99: {
-            condition: "Heavy Thunderstorm",
-            icon: "fa-cloud-bolt",
-            description: "Heavy thunderstorm with hail is possible."
-        }
 
-    };
-    return weather[code] || {
+    // UNKNOWN WEATHER
 
-        condition: "Unknown Weather",
-
+    return {
+        condition: "Unknown",
+        description: "Weather information unavailable.",
         icon: "fa-cloud",
-
-        description: "Weather information is unavailable."
-
+        background: "cloudy.jpg"
     };
 
 }
 
-// SEARCH CITY
 
+
+// ==========================================================
+// SEARCH CITY
+// ==========================================================
 
 async function searchCity(city) {
 
+    let condition = document.getElementById("condition");
+
+    let searchButton = document.getElementById("searchButton");
+
+
+    // Loading Animation
+
+    condition.textContent = "Loading...";
+
+    searchButton.disabled = true;
+
+    searchButton.innerHTML =
+        '<i class="fa-solid fa-spinner fa-spin"></i>';
+
+
     try {
 
-        document.getElementById("condition").innerText = "Searching...";
+        // GEOCODING API
 
         let geoURL =
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json&countryCode=LK`;
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
 
-        let response = await fetch(geoURL);
+        let geoResponse = await fetch(geoURL);
 
-        if (!response.ok) {
-            throw new Error("City search failed");
+
+        if (!geoResponse.ok) {
+
+            throw new Error("City search failed.");
+
         }
 
-        let geoData = await response.json();
+
+        let geoData = await geoResponse.json();
+
+
+        // CHECK CITY
+
         if (!geoData.results || geoData.results.length === 0) {
 
-            alert("Sri Lanka wala me nagaraya hoyaganna ba!");
-
-            document.getElementById("condition").innerText = "City Not Found";
-
-            return;
+            throw new Error("City not found. Please enter a valid city name.");
 
         }
 
+
+        // GET LOCATION INFORMATION
+
         let location = geoData.results[0];
-        let latitude = location.latitude;
-        let longitude = location.longitude;
-        let cityName = location.name;
-        let country = location.country;
-        getWeather(latitude, longitude, cityName, country);
 
-    } catch (error) {
 
-        console.log("Search Error:", error);
+        // GET WEATHER DATA
 
-        alert("City Search Failed!");
+        await getWeather(
+
+            location.latitude,
+
+            location.longitude,
+
+            location.name,
+
+            location.country
+
+        );
+
+    }
+
+
+    catch (error) {
+
+        console.error(error);
+
+        condition.textContent = "Search Failed";
+
+        document.getElementById("weatherDescription").textContent =
+            error.message;
+
+    }
+
+
+    finally {
+
+        // Restore Search Button
+
+        searchButton.disabled = false;
+
+        searchButton.innerHTML =
+            '<i class="fa-solid fa-magnifying-glass"></i>';
 
     }
 
 }
 
-// GET CURRENT WEATHER
+
+
+// ==========================================================
+// GET WEATHER DATA
+// ==========================================================
 
 async function getWeather(latitude, longitude, city, country) {
 
     try {
 
-        document.getElementById("condition").innerText = "Loading...";
+        // WEATHER API URL
 
         let weatherURL =
-            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,surface_pressure,wind_speed_10m&timezone=auto`;
+
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m&timezone=auto&wind_speed_unit=kmh`;
+
+
+        // FETCH API DATA
 
         let response = await fetch(weatherURL);
-        if (!response.ok) {
-            throw new Error("Weather API failed");
-        }
-        let data = await response.json();
-        displayCurrentWeather(data, city, country);
 
-    } catch (error) {
-        console.log("Weather API Error:", error);
-        alert("Unable to load weather!");
-        document.getElementById("condition").innerText = "Weather Unavailable";
+
+        if (!response.ok) {
+
+            throw new Error("Unable to get weather data.");
+
+        }
+
+
+        // CONVERT JSON
+
+        let data = await response.json();
+
+
+        // DISPLAY WEATHER
+
+        displayWeather(data, city, country);
+
+    }
+
+
+    catch (error) {
+
+        console.error(error);
+
+        document.getElementById("condition").textContent =
+            "Unable to Load";
+
+        document.getElementById("weatherDescription").textContent =
+            "Weather information could not be loaded. Please try again.";
+
     }
 
 }
 
-// DISPLAY  WEATHER
 
 
-function displayCurrentWeather(data, city, country) {
+// ==========================================================
+// DISPLAY WEATHER
+// ==========================================================
+
+function displayWeather(data, city, country) {
 
     let current = data.current;
 
+
+    // GET WEATHER INFORMATION
+
     let weather = getWeatherInfo(current.weather_code);
 
-    // CHANGE BACKGROUND
-    changeBackground(current.weather_code);
 
-    document.getElementById("temperature").innerText =
-        Math.round(current.temperature_2m) + "°C";
 
-    document.getElementById("condition").innerText =
-        weather.condition;
+    // CITY NAME
 
-    document.getElementById("cityName").innerText =
+    document.getElementById("cityName").textContent =
+
         city + ", " + country;
 
-    document.getElementById("mainIcon").className =
-        "fa-solid " + weather.icon;
 
-    document.getElementById("feelsLike").innerText =
+
+    // TEMPERATURE
+
+    document.getElementById("temperature").textContent =
+
+        Math.round(current.temperature_2m) + "°C";
+
+
+
+    // WEATHER CONDITION
+
+    document.getElementById("condition").textContent =
+
+        weather.condition;
+
+
+
+    // FEELS LIKE
+
+    document.getElementById("feelsLike").textContent =
+
         Math.round(current.apparent_temperature) + "°C";
 
-    document.getElementById("humidity").innerText =
+
+
+    // HUMIDITY
+
+    document.getElementById("humidity").textContent =
+
         current.relative_humidity_2m + "%";
 
-    document.getElementById("windSpeed").innerText =
+
+
+    // WIND SPEED
+
+    document.getElementById("windSpeed").textContent =
+
         current.wind_speed_10m + " km/h";
 
-    document.getElementById("pressure").innerText =
-        current.surface_pressure + " hPa";
 
 
-    document.getElementById("weatherDescription").innerText =
+    // PRESSURE
+
+    document.getElementById("pressure").textContent =
+
+        current.pressure_msl + " hPa";
+
+
+
+    // WEATHER DESCRIPTION
+
+    document.getElementById("weatherDescription").textContent =
+
         weather.description;
 
-}
-
-// SEARCH FORM
-
-document.getElementById("searchForm").addEventListener("submit", function(event) {
-    event.preventDefault();
-    let city = document.getElementById("cityInput").value.trim();
-    if (city !== "") {
-
-        searchCity(city);
-
-    }
-
-});
-
-// DEFAULT CITY
 
 
-searchCity("Colombo");
-// CHANGE BACKGROUND ACCORDING TO WEATHER
+    // WEATHER ICON
 
-function changeBackground(code) {
+    document.getElementById("mainIcon").className =
+
+        "fa-solid " + weather.icon + " weather-icon";
+
+
+
+    // CHANGE BACKGROUND IMAGE
 
     let background = document.getElementById("weatherBackground");
 
-    if (code === 0 || code === 1) {
 
-        background.style.backgroundImage =
-            "url('sunny.jpg')";
+    background.style.backgroundImage =
 
-    }
-    else if (code === 2 || code === 3 || code === 45 || code === 48) {
-
-        background.style.backgroundImage =
-            "url('cloudy.jpg')";
-
-    }
-    else {
-
-        background.style.backgroundImage =
-            "url('rain.jpg')";
-
-    }
+        `linear-gradient(
+            rgba(0, 25, 50, 0.50),
+            rgba(0, 20, 50, 0.75)
+        ), url("${weather.background}")`;
 
 }
+
+
+
+// ==========================================================
+// SEARCH FORM
+// ==========================================================
+
+document.getElementById("searchForm").addEventListener("submit", function (event) {
+
+    event.preventDefault();
+
+
+    // GET CITY NAME
+
+    let city = document.getElementById("cityInput").value.trim();
+
+
+    // CHECK EMPTY INPUT
+
+    if (city === "") {
+
+        alert("Please enter a city name.");
+
+        return;
+
+    }
+
+
+    // SEARCH CITY
+
+    searchCity(city);
+
+});
+
+
+
+// ==========================================================
+// DEFAULT CITY
+// ==========================================================
+
+searchCity("Colombo");

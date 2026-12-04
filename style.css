@@ -1,4 +1,6 @@
-/* GENERAL */
+/* ==================================================
+   GENERAL
+================================================== */
 
 * {
     margin: 0;
@@ -7,6 +9,7 @@
 }
 
 body {
+
     font-family: Arial, sans-serif;
 
     background: linear-gradient(
@@ -17,19 +20,27 @@ body {
     );
 
     min-height: 100vh;
+
 }
 
 
-/* MAIN CONTAINER */
+/* ==================================================
+   MAIN CONTAINER
+================================================== */
 
 .main-container {
+
     padding: 50px 15px;
+
 }
 
 
-/* WEATHER CARD */
+/* ==================================================
+   WEATHER CARD
+================================================== */
 
 .weather-card {
+
     display: flex;
 
     min-height: 600px;
@@ -41,14 +52,19 @@ body {
     overflow: hidden;
 
     box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+
 }
 
 
-/* LEFT SIDE */
+/* ==================================================
+   LEFT SIDE
+================================================== */
 
 .weather-left {
 
     width: 45%;
+
+    min-height: 600px;
 
     padding: 35px;
 
@@ -60,65 +76,108 @@ body {
 
     justify-content: space-between;
 
-    background: linear-gradient(
-        rgba(0, 35, 70, 0.55),
-        rgba(0, 20, 50, 0.75)
-    ),
-    url("https://images.unsplash.com/photo-1519692933481-e162a57d6721?q=80&w=1200")
-    center/cover;
+    align-items: center;
+
+    text-align: center;
+
+    background-image:
+        linear-gradient(
+            rgba(0, 25, 50, 0.50),
+            rgba(0, 20, 50, 0.75)
+        ),
+        url("cloudy.jpg");
+
+    background-size: cover;
+
+    background-position: center;
+
+    background-repeat: no-repeat;
+
+    transition: background-image 0.5s ease;
+
 }
 
 
-/* TOP SECTION */
+/* ==================================================
+   TOP SECTION
+================================================== */
 
 .top-section h3 {
+
     font-weight: bold;
+
 }
 
 .top-section p {
+
     color: #d5e5ef;
+
 }
 
 
-/* MAIN WEATHER */
+/* ==================================================
+   MAIN WEATHER
+================================================== */
 
 .weather-main {
+
     text-align: center;
+
 }
 
 .weather-main h1 {
+
     font-size: 85px;
+
     font-weight: bold;
+
 }
 
 .weather-icon {
+
     font-size: 80px;
+
     margin: 15px 0;
+
 }
 
 .weather-main h3 {
+
     font-size: 25px;
+
     margin-bottom: 10px;
+
 }
 
 .weather-main h5 {
+
     color: #d5e5ef;
+
 }
 
 
-/* DATE SECTION */
+/* ==================================================
+   WEATHER UPDATE
+================================================== */
 
 .date-section {
+
     text-align: center;
+
 }
 
 .date-section h5 {
+
     font-size: 16px;
+
     margin-bottom: 8px;
+
 }
 
 
-/* RIGHT SIDE */
+/* ==================================================
+   RIGHT SIDE
+================================================== */
 
 .weather-right {
 
@@ -133,19 +192,36 @@ body {
 }
 
 
-/* SEARCH BOX */
+/* ==================================================
+   SEARCH BOX
+================================================== */
 
 .search-box {
+
     display: flex;
+
     gap: 10px;
+
 }
 
 .search-box input {
+
     height: 50px;
 
     border-radius: 12px;
 
     padding-left: 15px;
+
+    border: 1px solid #d5e1e8;
+
+}
+
+.search-box input:focus {
+
+    box-shadow: 0 0 0 3px rgba(8, 127, 156, 0.15);
+
+    border-color: #087f9c;
+
 }
 
 .search-btn {
@@ -161,25 +237,44 @@ body {
 }
 
 .search-btn:hover {
+
     background: #075c75;
+
     color: white;
+
+}
+
+.search-btn:disabled {
+
+    background: #6c9ca9;
+
+    cursor: not-allowed;
+
 }
 
 .search-info {
+
     font-size: 13px;
+
     color: gray;
+
     margin-top: 8px;
+
 }
 
 
-/* WEATHER DETAILS */
+/* ==================================================
+   WEATHER DETAILS
+================================================== */
 
 .weather-details {
+
     display: grid;
 
     grid-template-columns: 1fr 1fr;
 
     gap: 20px;
+
 }
 
 .detail-box {
@@ -197,55 +292,83 @@ body {
     border-radius: 15px;
 
     transition: 0.3s;
+
 }
 
 .detail-box:hover {
+
     transform: translateY(-5px);
+
     background: #e2f3f8;
+
 }
 
 .detail-icon {
+
     font-size: 28px;
+
     color: #0786a5;
+
 }
 
 .detail-box p {
+
     color: gray;
+
     margin-bottom: 5px;
+
     font-size: 14px;
+
 }
 
 .detail-box h4 {
+
     font-size: 20px;
+
     font-weight: bold;
+
     margin: 0;
+
 }
 
 
-/* DESCRIPTION */
+/* ==================================================
+   DESCRIPTION
+================================================== */
 
 .description-box {
+
     background: #f0f7fa;
 
     padding: 20px;
 
     border-radius: 15px;
+
 }
 
 .description-box h5 {
+
     font-weight: bold;
+
     margin-bottom: 10px;
+
 }
 
 .description-box p {
+
     color: #52677a;
+
     margin: 0;
+
 }
 
 
-/* FOOTER */
+/* ==================================================
+   FOOTER
+================================================== */
 
 .footer-text {
+
     margin-top: 25px;
 
     text-align: center;
@@ -253,58 +376,71 @@ body {
     color: gray;
 
     font-size: 13px;
+
 }
 
 
-/* RESPONSIVE */
+/* ==================================================
+   RESPONSIVE
+================================================== */
 
 @media (max-width: 960px) {
 
     .main-container {
+
         padding: 20px 10px;
+
     }
 
     .weather-card {
+
         flex-direction: column;
+
     }
 
     .weather-left {
+
         width: 100%;
+
         min-height: 500px;
+
     }
 
     .weather-right {
+
         width: 100%;
+
         padding: 25px;
+
     }
 
     .weather-main h1 {
-        font-size: 65px;
-    }
 
-    .weather-details {
-        grid-template-columns: 1fr;
+        font-size: 65px;
+
     }
 
 }
 
-@media (max-width: 400px) {
+
+@media (max-width: 500px) {
 
     .weather-right {
+
         padding: 18px;
+
     }
 
     .weather-left {
+
         padding: 25px;
+
     }
 
-}
-.weather-background {
+    .weather-details {
 
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+        grid-template-columns: 1fr;
 
-    transition: background-image 0.5s ease;
+    }
 
 }
