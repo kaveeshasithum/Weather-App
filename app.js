@@ -4,8 +4,6 @@
 
 function getWeatherInfo(code) {
 
-    // CLEAR SKY
-
     if (code === 0) {
 
         return {
@@ -16,9 +14,6 @@ function getWeatherInfo(code) {
         };
 
     }
-
-
-    // PARTLY CLOUDY
 
     if (code === 1 || code === 2) {
 
@@ -31,9 +26,6 @@ function getWeatherInfo(code) {
 
     }
 
-
-    // CLOUDY
-
     if (code === 3) {
 
         return {
@@ -45,9 +37,6 @@ function getWeatherInfo(code) {
 
     }
 
-
-    // FOG
-
     if ([45, 48].includes(code)) {
 
         return {
@@ -56,11 +45,8 @@ function getWeatherInfo(code) {
             icon: "fa-smog",
             background: "cloudy.jpg"
         };
-
     }
 
-
-    // DRIZZLE
 
     if ([51, 53, 55, 56, 57].includes(code)) {
 
@@ -70,11 +56,7 @@ function getWeatherInfo(code) {
             icon: "fa-cloud-rain",
             background: "rain.jpg"
         };
-
     }
-
-
-    // RAIN
 
     if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
 
@@ -84,11 +66,7 @@ function getWeatherInfo(code) {
             icon: "fa-cloud-showers-heavy",
             background: "rain.jpg"
         };
-
     }
-
-
-    // SNOW
 
     if ([71, 73, 75, 77, 85, 86].includes(code)) {
 
@@ -98,11 +76,8 @@ function getWeatherInfo(code) {
             icon: "fa-snowflake",
             background: "cloudy.jpg"
         };
-
     }
 
-
-    // THUNDERSTORM
 
     if ([95, 96, 99].includes(code)) {
 
@@ -112,11 +87,7 @@ function getWeatherInfo(code) {
             icon: "fa-cloud-bolt",
             background: "rain.jpg"
         };
-
     }
-
-
-    // UNKNOWN WEATHER
 
     return {
         condition: "Unknown",
@@ -124,28 +95,21 @@ function getWeatherInfo(code) {
         icon: "fa-cloud",
         background: "cloudy.jpg"
     };
-
 }
 
-
-
 // ==========================================================
-// SEARCH CITY
+// Serch city
 // ==========================================================
 
 async function searchCity(city) {
-
     let condition = document.getElementById("condition");
-
     let searchButton = document.getElementById("searchButton");
 
 
     // Loading Animation
 
     condition.textContent = "Loading...";
-
     searchButton.disabled = true;
-
     searchButton.innerHTML =
         '<i class="fa-solid fa-spinner fa-spin"></i>';
 
@@ -153,7 +117,6 @@ async function searchCity(city) {
     try {
 
         // GEOCODING API
-
         let geoURL =
             `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=10&language=en&format=json`;
 
@@ -161,39 +124,29 @@ async function searchCity(city) {
 
 
         if (!geoResponse.ok) {
-
             throw new Error("City search failed.");
-
         }
 
-
         let geoData = await geoResponse.json();
-
-
-        // CHECK CITY
+        // Check city
 
         if (!geoData.results || geoData.results.length === 0) {
-
             throw new Error("City not found. Please enter a valid city name.");
 
         }
 
 
-        // GET LOCATION INFORMATION
+        // Get lacation
 
         let location = geoData.results[0];
 
 
-        // GET WEATHER DATA
-
+        // wether data
         await getWeather(
 
             location.latitude,
-
             location.longitude,
-
             location.name,
-
             location.country
 
         );
@@ -216,7 +169,6 @@ async function searchCity(city) {
     finally {
 
         // Restore Search Button
-
         searchButton.disabled = false;
 
         searchButton.innerHTML =
@@ -229,38 +181,27 @@ async function searchCity(city) {
 
 
 // ==========================================================
-// GET WEATHER DATA
+// Get wether Data
 // ==========================================================
 
 async function getWeather(latitude, longitude, city, country) {
 
     try {
-
-        // WEATHER API URL
-
         let weatherURL =
 
             `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,pressure_msl,wind_speed_10m&timezone=auto&wind_speed_unit=kmh`;
 
 
-        // FETCH API DATA
+        // fetch api data
 
         let response = await fetch(weatherURL);
 
-
         if (!response.ok) {
-
             throw new Error("Unable to get weather data.");
-
         }
-
-
-        // CONVERT JSON
-
         let data = await response.json();
 
-
-        // DISPLAY WEATHER
+        // Dispaly wether
 
         displayWeather(data, city, country);
 
@@ -278,51 +219,32 @@ async function getWeather(latitude, longitude, city, country) {
             "Weather information could not be loaded. Please try again.";
 
     }
-
 }
 
 
 
 // ==========================================================
-// DISPLAY WEATHER
+// Dispaly wether
 // ==========================================================
 
 function displayWeather(data, city, country) {
-
     let current = data.current;
 
-
-    // GET WEATHER INFORMATION
-
+    
     let weather = getWeatherInfo(current.weather_code);
 
 
-
-    // CITY NAME
-
     document.getElementById("cityName").textContent =
-
         city + ", " + country;
-
-
-
-    // TEMPERATURE
 
     document.getElementById("temperature").textContent =
 
         Math.round(current.temperature_2m) + "°C";
 
 
-
-    // WEATHER CONDITION
-
     document.getElementById("condition").textContent =
 
         weather.condition;
-
-
-
-    // FEELS LIKE
 
     document.getElementById("feelsLike").textContent =
 
@@ -330,15 +252,11 @@ function displayWeather(data, city, country) {
 
 
 
-    // HUMIDITY
-
     document.getElementById("humidity").textContent =
 
         current.relative_humidity_2m + "%";
 
-
-
-    // WIND SPEED
+  
 
     document.getElementById("windSpeed").textContent =
 
@@ -346,37 +264,23 @@ function displayWeather(data, city, country) {
 
 
 
-    // PRESSURE
-
     document.getElementById("pressure").textContent =
 
         current.pressure_msl + " hPa";
 
-
-
-    // WEATHER DESCRIPTION
+  
 
     document.getElementById("weatherDescription").textContent =
-
         weather.description;
 
-
-
-    // WEATHER ICON
 
     document.getElementById("mainIcon").className =
 
         "fa-solid " + weather.icon + " weather-icon";
-
-
-
-    // CHANGE BACKGROUND IMAGE
+    // Change blackgroud  Image
 
     let background = document.getElementById("weatherBackground");
-
-
     background.style.backgroundImage =
-
         `linear-gradient(
             rgba(0, 25, 50, 0.50),
             rgba(0, 20, 50, 0.75)
@@ -387,40 +291,27 @@ function displayWeather(data, city, country) {
 
 
 // ==========================================================
-// SEARCH FORM
+// Serch
 // ==========================================================
 
 document.getElementById("searchForm").addEventListener("submit", function (event) {
-
     event.preventDefault();
-
-
-    // GET CITY NAME
-
+  
     let city = document.getElementById("cityInput").value.trim();
-
-
-    // CHECK EMPTY INPUT
-
+    
     if (city === "") {
 
         alert("Please enter a city name.");
-
         return;
 
     }
 
-
-    // SEARCH CITY
-
+    // Serch city
     searchCity(city);
 
 });
 
-
-
 // ==========================================================
-// DEFAULT CITY
+// Default city
 // ==========================================================
-
 searchCity("Colombo");
