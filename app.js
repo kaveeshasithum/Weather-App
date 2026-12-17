@@ -1,14 +1,15 @@
 // ==========================================================
 // CONSTANTS & STATE
 // ==========================================================
-const STORAGE_KEY = "atmosphere_pro_recent_cities_v1";
+const RECENT_KEY = "atmosphere_pro_recent_cities_v2";
+const FAVORITES_KEY = "atmosphere_pro_favorite_cities_v2";
 const DEFAULT_CITY = "Colombo";
 
 let currentUnit = "C"; // "C" or "F"
 let lastWeatherPayload = null;
 
 // ==========================================================
-// WEATHER CODE MAPPING (WITH DYNAMIC BACKGROUND IMAGES)
+// WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
 // ==========================================================
 function getWeatherInfo(code) {
     if (code === 0) {
@@ -16,7 +17,8 @@ function getWeatherInfo(code) {
             condition: "Clear Sky",
             description: "Clear skies with bright sunshine and good visibility.",
             icon: "fa-sun",
-            background: "sunny.jpg"
+            background: "sunny.jpg",
+            overlay: "linear-gradient(180deg, rgba(28, 18, 4, 0.32), rgba(7, 15, 28, 0.86))"
         };
     }
 
@@ -25,7 +27,8 @@ function getWeatherInfo(code) {
             condition: "Partly Cloudy",
             description: "Scattered clouds with pleasant intervals of sunlight.",
             icon: "fa-cloud-sun",
-            background: "cloudy.jpg"
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(6, 24, 46, 0.42), rgba(5, 13, 25, 0.86))"
         };
     }
 
@@ -34,7 +37,8 @@ function getWeatherInfo(code) {
             condition: "Cloudy",
             description: "Overcast skies with dense cloud cover.",
             icon: "fa-cloud",
-            background: "cloudy.jpg"
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(15, 23, 42, 0.55), rgba(4, 10, 20, 0.90))"
         };
     }
 
@@ -43,7 +47,8 @@ function getWeatherInfo(code) {
             condition: "Fog",
             description: "Reduced visibility due to mist or fog patches.",
             icon: "fa-smog",
-            background: "cloudy.jpg"
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(30, 41, 59, 0.55), rgba(6, 12, 22, 0.90))"
         };
     }
 
@@ -52,7 +57,8 @@ function getWeatherInfo(code) {
             condition: "Drizzle",
             description: "Light, intermittent drizzle across the area.",
             icon: "fa-cloud-rain",
-            background: "rain.jpg"
+            background: "rain.jpg",
+            overlay: "linear-gradient(180deg, rgba(8, 35, 54, 0.45), rgba(4, 12, 24, 0.88))"
         };
     }
 
@@ -61,7 +67,8 @@ function getWeatherInfo(code) {
             condition: "Rain",
             description: "Steady or showery rain expected; carry an umbrella.",
             icon: "fa-cloud-showers-heavy",
-            background: "rain.jpg"
+            background: "rain.jpg",
+            overlay: "linear-gradient(180deg, rgba(4, 24, 42, 0.52), rgba(3, 9, 18, 0.90))"
         };
     }
 
@@ -70,7 +77,8 @@ function getWeatherInfo(code) {
             condition: "Snow",
             description: "Snowfall and cold wintry conditions.",
             icon: "fa-snowflake",
-            background: "cloudy.jpg"
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(15, 40, 65, 0.45), rgba(5, 13, 25, 0.86))"
         };
     }
 
@@ -79,7 +87,8 @@ function getWeatherInfo(code) {
             condition: "Thunderstorm",
             description: "Thunderstorms with heavy rain and gusty winds.",
             icon: "fa-cloud-bolt",
-            background: "rain.jpg"
+            background: "rain.jpg",
+            overlay: "linear-gradient(180deg, rgba(18, 12, 42, 0.58), rgba(4, 8, 18, 0.92))"
         };
     }
 
@@ -87,12 +96,13 @@ function getWeatherInfo(code) {
         condition: "Unknown",
         description: "Weather details are currently unavailable.",
         icon: "fa-cloud",
-        background: "cloudy.jpg"
+        background: "cloudy.jpg",
+        overlay: "linear-gradient(180deg, rgba(4, 15, 28, 0.48), rgba(4, 10, 20, 0.88))"
     };
 }
 
 // ==========================================================
-// UNIT & UI HELPERS
+// UNIT, SMART TIP & UI HELPERS
 // ==========================================================
 function formatTemp(tempC) {
     if (typeof tempC !== "number" || Number.isNaN(tempC)) return "--";
@@ -100,6 +110,34 @@ function formatTemp(tempC) {
         return `${Math.round((tempC * 9) / 5 + 32)}°F`;
     }
     return `${Math.round(tempC)}°C`;
+}
+
+function formatSunTime(isoStr, timeZone) {
+    if (!isoStr) return "--:--";
+    const dateObj = new Date(isoStr);
+    if (Number.isNaN(dateObj.getTime())) return isoStr.split("T")[1]?.slice(0, 5) || "--:--";
+    return dateObj.toLocaleTimeString(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(timeZone ? { timeZone } : {})
+    });
+}
+
+function buildSmartTip(current, uvMax, rainMax) {
+    const code = current.weather_code;
+    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code) || (rainMax ?? 0) >= 60) {
+        return "Carry an umbrella or raincoat and allow extra travel time.";
+    }
+    if (typeof uvMax === "number" && uvMax >= 7) {
+        return "High UV today — wear sunglasses, a hat, and sunscreen outdoors.";
+    }
+    if (current.temperature_2m >= 32) {
+        return "Warm conditions — stay hydrated and seek shade during midday hours.";
+    }
+    if (current.temperature_2m <= 16) {
+        return "Cooler temperatures — a light jacket or hoodie is recommended.";
+    }
+    return "Comfortable weather conditions for outdoor plans and commuting.";
 }
 
 function setText(id, text) {
@@ -119,9 +157,7 @@ function setLoadingState(isLoading) {
             : '<i class="fa-solid fa-arrow-right"></i>';
     }
 
-    if (locationButton) {
-        locationButton.disabled = isLoading;
-    }
+    if (locationButton) locationButton.disabled = isLoading;
 
     if (statusLabel) {
         statusLabel.innerHTML = isLoading
@@ -131,11 +167,11 @@ function setLoadingState(isLoading) {
 }
 
 // ==========================================================
-// RECENT SEARCHES (LOCAL STORAGE)
+// STORAGE HELPERS (RECENT & FAVORITES)
 // ==========================================================
-function getRecentCities() {
+function readList(key) {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
     } catch {
@@ -143,20 +179,54 @@ function getRecentCities() {
     }
 }
 
+function writeList(key, list) {
+    try {
+        localStorage.setItem(key, JSON.stringify(list));
+    } catch {}
+}
+
 function saveRecentCity(cityName) {
     const cleaned = cityName.trim();
     if (!cleaned) return;
-
-    const existing = getRecentCities().filter(
-        (item) => item.toLowerCase() !== cleaned.toLowerCase()
+    const existing = readList(RECENT_KEY).filter(
+        (c) => c.toLowerCase() !== cleaned.toLowerCase()
     );
-    const updated = [cleaned, ...existing].slice(0, 6);
-
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-    } catch {}
-
+    writeList(RECENT_KEY, [cleaned, ...existing].slice(0, 6));
     renderRecentCities();
+}
+
+function toggleFavoriteCity(cityName) {
+    const cleaned = cityName.trim();
+    if (!cleaned) return;
+    const favs = readList(FAVORITES_KEY);
+    const exists = favs.some((c) => c.toLowerCase() === cleaned.toLowerCase());
+    const updated = exists
+        ? favs.filter((c) => c.toLowerCase() !== cleaned.toLowerCase())
+        : [cleaned, ...favs].slice(0, 8);
+    writeList(FAVORITES_KEY, updated);
+    renderFavoriteCities();
+    syncFavoriteButtonState();
+}
+
+function getActiveBaseCity() {
+    if (!lastWeatherPayload?.city) return "";
+    return lastWeatherPayload.city.split(",")[0].trim();
+}
+
+function syncFavoriteButtonState() {
+    const btn = document.getElementById("favoriteToggleBtn");
+    const icon = document.getElementById("favoriteHeartIcon");
+    const label = document.getElementById("favoriteBtnText");
+    if (!btn || !icon || !label) return;
+
+    const baseCity = getActiveBaseCity();
+    const isFav = readList(FAVORITES_KEY).some(
+        (c) => c.toLowerCase() === baseCity.toLowerCase()
+    );
+
+    btn.classList.toggle("favorited", isFav);
+    icon.className = isFav ? "fa-solid fa-heart me-1" : "fa-regular fa-heart me-1";
+    label.textContent = isFav ? "Saved" : "Save Favorite";
 }
 
 function renderRecentCities() {
@@ -164,20 +234,38 @@ function renderRecentCities() {
     const chipsEl = document.getElementById("recentChips");
     if (!container || !chipsEl) return;
 
-    const cities = getRecentCities();
-    if (cities.length === 0) {
-        container.style.display = "none";
-        return;
-    }
-
-    container.style.display = "flex";
+    const cities = readList(RECENT_KEY);
+    container.style.display = cities.length ? "flex" : "none";
     chipsEl.innerHTML = "";
 
     cities.forEach((city) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "recent-chip";
+        btn.className = "chip-btn";
         btn.textContent = city;
+        btn.addEventListener("click", () => {
+            const input = document.getElementById("cityInput");
+            if (input) input.value = city;
+            searchCity(city);
+        });
+        chipsEl.appendChild(btn);
+    });
+}
+
+function renderFavoriteCities() {
+    const container = document.getElementById("favoriteCitiesContainer");
+    const chipsEl = document.getElementById("favoriteChips");
+    if (!container || !chipsEl) return;
+
+    const favs = readList(FAVORITES_KEY);
+    container.style.display = favs.length ? "flex" : "none";
+    chipsEl.innerHTML = "";
+
+    favs.forEach((city) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip-btn fav-chip";
+        btn.innerHTML = `<i class="fa-solid fa-heart me-1"></i>${city}`;
         btn.addEventListener("click", () => {
             const input = document.getElementById("cityInput");
             if (input) input.value = city;
@@ -198,9 +286,7 @@ async function searchCity(city) {
             `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`;
 
         const geoResponse = await fetch(geoURL);
-        if (!geoResponse.ok) {
-            throw new Error("City search failed. Please try again.");
-        }
+        if (!geoResponse.ok) throw new Error("City search failed. Please try again.");
 
         const geoData = await geoResponse.json();
         if (!geoData.results || geoData.results.length === 0) {
@@ -234,18 +320,17 @@ async function getWeatherByCoords(latitude, longitude, city, country, saveHistor
             `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
             `&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m` +
             `&hourly=temperature_2m,weather_code,precipitation_probability` +
-            `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max` +
+            `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset` +
             `&timezone=auto&wind_speed_unit=kmh&forecast_days=7`;
 
         const response = await fetch(weatherURL);
-        if (!response.ok) {
-            throw new Error("Unable to fetch weather forecast data.");
-        }
+        if (!response.ok) throw new Error("Unable to fetch weather forecast data.");
 
         const data = await response.json();
         lastWeatherPayload = { data, city, country, latitude, longitude };
 
         renderWeather();
+        syncFavoriteButtonState();
 
         if (saveHistory) {
             saveRecentCity(city.split(",")[0]);
@@ -283,7 +368,15 @@ function renderWeather() {
     setText("coordsLabel", `${Number(latitude).toFixed(2)}°, ${Number(longitude).toFixed(2)}°`);
 
     const uvMax = daily?.uv_index_max?.[0];
+    const rainMax = daily?.precipitation_probability_max?.[0];
     setText("uvIndex", typeof uvMax === "number" ? uvMax.toFixed(1) : "--");
+    setText("sunriseTime", formatSunTime(daily?.sunrise?.[0], data.timezone));
+    setText("sunsetTime", formatSunTime(daily?.sunset?.[0], data.timezone));
+
+    const tipEl = document.getElementById("smartTip");
+    if (tipEl) {
+        tipEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles me-1"></i><span>${buildSmartTip(current, uvMax, rainMax)}</span>`;
+    }
 
     const mainIcon = document.getElementById("mainIcon");
     if (mainIcon) {
@@ -291,19 +384,20 @@ function renderWeather() {
     }
 
     const now = new Date();
-    const timeOptions = {
-        hour: "2-digit",
-        minute: "2-digit",
-        weekday: "short",
-        ...(data.timezone ? { timeZone: data.timezone } : {})
-    };
-    setText("localTime", now.toLocaleString(undefined, timeOptions));
+    setText(
+        "localTime",
+        now.toLocaleString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            weekday: "short",
+            ...(data.timezone ? { timeZone: data.timezone } : {})
+        })
+    );
 
     // Dynamic Background Picture based on weather condition
     const bgEl = document.getElementById("weatherBackground");
     if (bgEl) {
-        bgEl.style.backgroundImage =
-            `linear-gradient(180deg, rgba(4, 15, 28, 0.48), rgba(4, 10, 20, 0.88)), url("${weather.background}")`;
+        bgEl.style.backgroundImage = `${weather.overlay}, url("${weather.background}")`;
     }
 
     renderHourlyForecast(data.hourly, current.time);
@@ -316,30 +410,110 @@ function renderHourlyForecast(hourly, currentTimeStr) {
 
     if (!hourly || !Array.isArray(hourly.time)) {
         container.innerHTML = '<div class="text-secondary small">Hourly forecast unavailable.</div>';
+        drawTempChart([], []);
         return;
     }
 
     const startIdx = Math.max(0, hourly.time.findIndex((t) => t >= currentTimeStr));
     const endIdx = Math.min(hourly.time.length, startIdx + 8);
+
     const items = [];
+    const labels = [];
+    const tempsC = [];
 
     for (let i = startIdx; i < endIdx; i++) {
         const timeStr = hourly.time[i].split("T")[1]?.slice(0, 5) || "--:--";
+        const rawTempC = hourly.temperature_2m[i];
         const info = getWeatherInfo(hourly.weather_code[i]);
-        const tempStr = formatTemp(hourly.temperature_2m[i]);
         const pop = hourly.precipitation_probability?.[i] ?? 0;
+
+        labels.push(timeStr);
+        tempsC.push(rawTempC);
 
         items.push(`
             <div class="hourly-item">
                 <div class="hourly-time">${timeStr}</div>
                 <i class="fa-solid ${info.icon} hourly-icon"></i>
-                <div class="hourly-temp">${tempStr}</div>
+                <div class="hourly-temp">${formatTemp(rawTempC)}</div>
                 <div class="hourly-pop"><i class="fa-solid fa-droplet me-1"></i>${pop}%</div>
             </div>
         `);
     }
 
     container.innerHTML = items.join("");
+    drawTempChart(labels, tempsC);
+}
+
+function drawTempChart(labels, tempsC) {
+    const canvas = document.getElementById("tempChart");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    const width = canvas.parentElement.clientWidth - 24;
+    const height = 95;
+    canvas.width = Math.max(260, width);
+    canvas.height = height;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!tempsC || tempsC.length < 2) return;
+
+    const values = tempsC.map((t) => (currentUnit === "F" ? (t * 9) / 5 + 32 : t));
+    const minVal = Math.min(...values) - 1.5;
+    const maxVal = Math.max(...values) + 1.5;
+    const span = Math.max(1, maxVal - minVal);
+
+    const padX = 28;
+    const padTop = 20;
+    const padBottom = 14;
+    const plotW = canvas.width - padX * 2;
+    const plotH = height - padTop - padBottom;
+
+    const points = values.map((val, idx) => {
+        const x = padX + (idx / (values.length - 1)) * plotW;
+        const y = padTop + (1 - (val - minVal) / span) * plotH;
+        return { x, y, val };
+    });
+
+    // Area gradient under curve
+    const grad = ctx.createLinearGradient(0, padTop, 0, height);
+    grad.addColorStop(0, "rgba(0, 210, 255, 0.32)");
+    grad.addColorStop(1, "rgba(0, 210, 255, 0.0)");
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, height - padBottom);
+    points.forEach((p) => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(points[points.length - 1].x, height - padBottom);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Line stroke
+    ctx.beginPath();
+    points.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+    });
+    ctx.strokeStyle = "#00d2ff";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Data points & temperature labels
+    ctx.font = "600 11px Poppins, sans-serif";
+    ctx.textAlign = "center";
+
+    points.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#00d2ff";
+        ctx.stroke();
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillText(`${Math.round(p.val)}°`, p.x, p.y - 7);
+    });
 }
 
 function renderDailyForecast(daily) {
@@ -393,6 +567,14 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    const favBtn = document.getElementById("favoriteToggleBtn");
+    if (favBtn) {
+        favBtn.addEventListener("click", () => {
+            const baseCity = getActiveBaseCity();
+            if (baseCity) toggleFavoriteCity(baseCity);
+        });
+    }
+
     document.querySelectorAll(".unit-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
             const unit = btn.dataset.unit;
@@ -427,6 +609,13 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    window.addEventListener("resize", () => {
+        if (lastWeatherPayload?.data?.hourly) {
+            renderHourlyForecast(lastWeatherPayload.data.hourly, lastWeatherPayload.data.current.time);
+        }
+    });
+
+    renderFavoriteCities();
     renderRecentCities();
     searchCity(DEFAULT_CITY);
 });
