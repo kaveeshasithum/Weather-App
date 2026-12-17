@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Atmosphere Pro — World Weather Dashboard</title>
+    <title>Atmosphere Pro — World &amp; Sri Lanka Weather Dashboard</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,9 @@
 
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="style.css">
@@ -31,7 +34,7 @@
                     Atmosphere Weather Pro
                 </h1>
                 <p class="app-subtitle mb-0">
-                    Global Live Weather, Temperature Curve, Hourly &amp; 7-Day Forecast
+                    Global &amp; Sri Lanka Live Weather, Interactive Map, Hourly &amp; 7-Day Forecast
                 </p>
             </div>
 
@@ -62,7 +65,7 @@
                         type="text"
                         id="cityInput"
                         class="form-control"
-                        placeholder="Search any city or country (e.g., Colombo, Kandy, Galle, Tokyo, London)..."
+                        placeholder="Search any city or country (e.g., Colombo, Kandy, Galle, Jaffna, Tokyo)..."
                         autocomplete="off"
                         required
                     >
@@ -91,56 +94,75 @@
 
         <!-- Main Dashboard Grid -->
         <div class="row g-4">
-            <!-- Left Hero Column (Dynamic Background Picture) -->
+            <!-- Left Column: Hero Weather Card + Sri Lanka Interactive Map -->
             <div class="col-lg-4">
-                <div class="hero-weather-card" id="weatherBackground">
-                    <div class="hero-top d-flex justify-content-between align-items-start w-100">
-                        <div>
-                            <span class="badge-live" id="statusLabel">
-                                <i class="fa-solid fa-circle-dot me-1"></i>Live Weather
-                            </span>
-                            <h2 class="city-heading mt-2 mb-0" id="cityName">Colombo, Sri Lanka</h2>
-                            <p class="local-time mb-0" id="localTime">--:--</p>
+                <div class="d-flex flex-column gap-4 h-100">
+                    <!-- Dynamic Background Weather Card -->
+                    <div class="hero-weather-card" id="weatherBackground">
+                        <div class="hero-top d-flex justify-content-between align-items-start w-100">
+                            <div>
+                                <span class="badge-live" id="statusLabel">
+                                    <i class="fa-solid fa-circle-dot me-1"></i>Live Weather
+                                </span>
+                                <h2 class="city-heading mt-2 mb-0" id="cityName">Colombo, Sri Lanka</h2>
+                                <p class="local-time mb-0" id="localTime">--:--</p>
+                            </div>
+                            <span class="coords-tag" id="coordsLabel">--</span>
                         </div>
-                        <span class="coords-tag" id="coordsLabel">--</span>
+
+                        <div class="hero-center">
+                            <i id="mainIcon" class="fa-solid fa-cloud main-weather-icon"></i>
+                            <div class="temp-display" id="temperature">--°C</div>
+                            <div class="condition-text" id="condition">Loading...</div>
+                            <div class="precip-pill mt-2">
+                                <i class="fa-solid fa-umbrella me-1"></i>
+                                Precipitation: <span id="precipitation" class="ms-1">0.0 mm</span>
+                            </div>
+                        </div>
+
+                        <div class="hero-bottom w-100 d-flex flex-column gap-2">
+                            <div class="sun-bar d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fa-solid fa-sunrise text-warning me-1"></i>
+                                    <span class="small text-white-50">Sunrise:</span>
+                                    <strong class="small ms-1" id="sunriseTime">--:--</strong>
+                                </div>
+                                <div>
+                                    <i class="fa-solid fa-sunset text-info me-1"></i>
+                                    <span class="small text-white-50">Sunset:</span>
+                                    <strong class="small ms-1" id="sunsetTime">--:--</strong>
+                                </div>
+                            </div>
+
+                            <div class="summary-box">
+                                <div class="summary-title">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Weather Summary
+                                </div>
+                                <p id="weatherDescription" class="mb-2">
+                                    Loading weather information...
+                                </p>
+                                <div class="smart-tip" id="smartTip">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+                                    <span>Checking conditions for today's tip...</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="hero-center">
-                        <i id="mainIcon" class="fa-solid fa-cloud main-weather-icon"></i>
-                        <div class="temp-display" id="temperature">--°C</div>
-                        <div class="condition-text" id="condition">Loading...</div>
-                        <div class="precip-pill mt-2">
-                            <i class="fa-solid fa-umbrella me-1"></i>
-                            Precipitation: <span id="precipitation" class="ms-1">0.0 mm</span>
+                    <!-- Interactive Sri Lanka & World Map Card -->
+                    <div class="panel-card map-panel">
+                        <div class="panel-header mb-2">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-map-location-dot me-2 text-info"></i>Sri Lanka Weather Map
+                            </h4>
+                            <button type="button" class="btn map-reset-btn" id="resetSriLankaBtn" title="Focus on Sri Lanka">
+                                <i class="fa-solid fa-rotate-left me-1"></i>Sri Lanka
+                            </button>
                         </div>
-                    </div>
-
-                    <div class="hero-bottom w-100 d-flex flex-column gap-2">
-                        <div class="sun-bar d-flex justify-content-between align-items-center">
-                            <div>
-                                <i class="fa-solid fa-sunrise text-warning me-1"></i>
-                                <span class="small text-white-50">Sunrise:</span>
-                                <strong class="small ms-1" id="sunriseTime">--:--</strong>
-                            </div>
-                            <div>
-                                <i class="fa-solid fa-sunset text-info me-1"></i>
-                                <span class="small text-white-50">Sunset:</span>
-                                <strong class="small ms-1" id="sunsetTime">--:--</strong>
-                            </div>
-                        </div>
-
-                        <div class="summary-box">
-                            <div class="summary-title">
-                                <i class="fa-solid fa-circle-info me-1"></i>Weather Summary
-                            </div>
-                            <p id="weatherDescription" class="mb-2">
-                                Loading weather information...
-                            </p>
-                            <div class="smart-tip" id="smartTip">
-                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
-                                <span>Checking conditions for today's tip...</span>
-                            </div>
-                        </div>
+                        <p class="map-hint mb-2">
+                            Click any major SL city pin or tap anywhere on the map to check live weather.
+                        </p>
+                        <div id="weatherMap" class="weather-map-box"></div>
                     </div>
                 </div>
             </div>
@@ -203,6 +225,30 @@
                                     <div class="metric-value" id="dewPoint">--°C</div>
                                 </div>
                             </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-wind-warning"></i></div>
+                                <div>
+                                    <div class="metric-label">US Air Quality</div>
+                                    <div class="metric-value" id="airQuality">--</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-eye"></i></div>
+                                <div>
+                                    <div class="metric-label">Visibility</div>
+                                    <div class="metric-value" id="visibility">-- km</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-compass"></i></div>
+                                <div>
+                                    <div class="metric-label">Wind Gusts</div>
+                                    <div class="metric-value" id="windGusts">-- km/h</div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -237,11 +283,12 @@
         </div>
 
         <footer class="app-footer text-center mt-4">
-            Atmosphere Weather Pro &bull; Powered by Open-Meteo API
+            Atmosphere Weather Pro &bull; Open-Meteo &amp; OpenStreetMap / Leaflet
         </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
     <script src="app.js"></script>
 </body>
 
