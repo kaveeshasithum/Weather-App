@@ -23,7 +23,7 @@
 
 <body>
     <div class="container-xxl main-container">
-        <!-- Top Bar -->
+        <!-- Top Header -->
         <header class="top-bar d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
             <div>
                 <h1 class="app-title mb-1">
@@ -31,11 +31,16 @@
                     Atmosphere Weather Pro
                 </h1>
                 <p class="app-subtitle mb-0">
-                    Global Live Weather, Hourly &amp; 7-Day Forecast
+                    Global Live Weather, Temperature Curve, Hourly &amp; 7-Day Forecast
                 </p>
             </div>
 
             <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn glass-btn" id="favoriteToggleBtn" title="Save or remove favorite city">
+                    <i class="fa-regular fa-heart me-1" id="favoriteHeartIcon"></i>
+                    <span id="favoriteBtnText">Save Favorite</span>
+                </button>
+
                 <button type="button" class="btn glass-btn" id="locationButton" title="Detect current GPS location">
                     <i class="fa-solid fa-crosshairs me-1"></i>
                     My Location
@@ -48,7 +53,7 @@
             </div>
         </header>
 
-        <!-- Search & Recent Cities Bar -->
+        <!-- Search, Favorites & Recent Cities Panel -->
         <section class="search-panel mb-4">
             <form id="searchForm">
                 <div class="search-box">
@@ -57,21 +62,30 @@
                         type="text"
                         id="cityInput"
                         class="form-control"
-                        placeholder="Search any city or country (e.g., Colombo, Kandy, Tokyo, London)..."
+                        placeholder="Search any city or country (e.g., Colombo, Kandy, Galle, Tokyo, London)..."
                         autocomplete="off"
                         required
                     >
-                    <button class="btn search-btn" type="submit" id="searchButton">
+                    <button class="btn search-btn" type="submit" id="searchButton" aria-label="Search city">
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
             </form>
 
-            <div class="recent-searches mt-3" id="recentSearchesContainer">
-                <span class="recent-label">
-                    <i class="fa-solid fa-clock-rotate-left me-1"></i>Recent Searches:
+            <!-- Favorite Cities -->
+            <div class="chips-row mt-3" id="favoriteCitiesContainer">
+                <span class="chips-label text-info">
+                    <i class="fa-solid fa-heart me-1"></i>Favorites:
                 </span>
-                <div class="recent-chips" id="recentChips"></div>
+                <div class="chips-list" id="favoriteChips"></div>
+            </div>
+
+            <!-- Recent Searches -->
+            <div class="chips-row mt-2" id="recentSearchesContainer">
+                <span class="chips-label">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i>Recent:
+                </span>
+                <div class="chips-list" id="recentChips"></div>
             </div>
         </section>
 
@@ -101,14 +115,31 @@
                         </div>
                     </div>
 
-                    <div class="hero-bottom w-100">
+                    <div class="hero-bottom w-100 d-flex flex-column gap-2">
+                        <div class="sun-bar d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fa-solid fa-sunrise text-warning me-1"></i>
+                                <span class="small text-white-50">Sunrise:</span>
+                                <strong class="small ms-1" id="sunriseTime">--:--</strong>
+                            </div>
+                            <div>
+                                <i class="fa-solid fa-sunset text-info me-1"></i>
+                                <span class="small text-white-50">Sunset:</span>
+                                <strong class="small ms-1" id="sunsetTime">--:--</strong>
+                            </div>
+                        </div>
+
                         <div class="summary-box">
                             <div class="summary-title">
                                 <i class="fa-solid fa-circle-info me-1"></i>Weather Summary
                             </div>
-                            <p id="weatherDescription" class="mb-0">
+                            <p id="weatherDescription" class="mb-2">
                                 Loading weather information...
                             </p>
+                            <div class="smart-tip" id="smartTip">
+                                <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+                                <span>Checking conditions for today's tip...</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -175,12 +206,17 @@
                         </div>
                     </div>
 
-                    <!-- Hourly Forecast Strip -->
+                    <!-- Hourly Forecast + Temperature Curve -->
                     <div class="panel-card">
                         <div class="panel-header mb-3">
-                            <h4 class="mb-0"><i class="fa-regular fa-clock me-2 text-info"></i>Hourly Forecast</h4>
+                            <h4 class="mb-0"><i class="fa-regular fa-clock me-2 text-info"></i>Hourly Forecast &amp; Trend</h4>
                             <span class="panel-meta">Next 8 hours</span>
                         </div>
+
+                        <div class="chart-wrapper mb-3">
+                            <canvas id="tempChart" height="95"></canvas>
+                        </div>
+
                         <div class="hourly-strip" id="hourlyList">
                             <div class="text-secondary small">Loading hourly forecast...</div>
                         </div>
