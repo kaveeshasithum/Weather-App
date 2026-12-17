@@ -1,12 +1,26 @@
 // ==========================================================
 // CONSTANTS & STATE
 // ==========================================================
-const RECENT_KEY = "atmosphere_pro_recent_cities_v2";
-const FAVORITES_KEY = "atmosphere_pro_favorite_cities_v2";
+const RECENT_KEY = "atmosphere_pro_recent_cities_v3";
+const FAVORITES_KEY = "atmosphere_pro_favorite_cities_v3";
 const DEFAULT_CITY = "Colombo";
+
+const SRI_LANKA_CENTER = [7.8731, 80.7718];
+const SRI_LANKA_ZOOM = 7;
+
+const SL_MAJOR_CITIES = [
+    { name: "Colombo", lat: 6.9271, lon: 79.8612 },
+    { name: "Kandy", lat: 7.2906, lon: 80.6337 },
+    { name: "Galle", lat: 6.0535, lon: 80.2210 },
+    { name: "Jaffna", lat: 9.6615, lon: 80.0255 },
+    { name: "Nuwara Eliya", lat: 6.9497, lon: 80.7891 },
+    { name: "Trincomalee", lat: 8.5874, lon: 81.2152 }
+];
 
 let currentUnit = "C"; // "C" or "F"
 let lastWeatherPayload = null;
+let leafletMap = null;
+let activeMarker = null;
 
 // ==========================================================
 // WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
@@ -102,7 +116,7 @@ function getWeatherInfo(code) {
 }
 
 // ==========================================================
-// UNIT, SMART TIP & UI HELPERS
+// UNIT, AQI, SMART TIP & UI HELPERS
 // ==========================================================
 function formatTemp(tempC) {
     if (typeof tempC !== "number" || Number.isNaN(tempC)) return "--";
@@ -121,6 +135,14 @@ function formatSunTime(isoStr, timeZone) {
         minute: "2-digit",
         ...(timeZone ? { timeZone } : {})
     });
+}
+
+function formatAqi(aqiVal) {
+    if (typeof aqiVal !== "number" || Number.isNaN(aqiVal)) return "--";
+    const rounded = Math.round(aqiVal);
+    if (rounded <= 50) return `${rounded} (Good)`;
+    if (rounded <= 100) return `${rounded} (Moderate)`;
+    return `${rounded} (Fair)`;
 }
 
 function buildSmartTip(current, uvMax, rainMax) {
@@ -276,7 +298,72 @@ function renderFavoriteCities() {
 }
 
 // ==========================================================
-// GEOCODING & FORECAST FETCHING
+// SRI LANKA & WORLD INTERACTIVE MAP (LEAFLET)
+// ==========================================================
+function initWeatherMap() {
+    const mapEl = document.getElementById("weatherMap");
+    if (!mapEl || typeof L === "undefined" || leafletMap) return;
+
+    leafletMap = L.map("weatherMap", {
+        center: SRI_LANKA_CENTER,
+        zoom: SRI_LANKA_ZOOM,
+        zoomControl: true
+    });
+
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap"
+    }).addTo(leafletMap);
+
+    // Quick pins for major Sri Lankan cities
+    SL_MAJOR_CITIES.forEach((city) => {
+        const pin = L.circleMarker([city.lat, city.lon], {
+            radius: 6,
+            fillColor: "#00d2ff",
+            color: "#ffffff",
+            weight: 1.5,
+            opacity: 1,
+            fillOpacity: 0.9
+        }).addTo(leafletMap);
+
+        pin.bindTooltip(city.name, { direction: "top", offset: [0, -4] });
+        pin.on("click", (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            getWeatherByCoords(city.lat, city.lon, city.name, "Sri Lanka", true);
+        });
+    });
+
+    // Click anywhere on the map to fetch weather for that location
+    leafletMap.on("click", async (e) => {
+        const { lat, lng } = e.latlng;
+        const label = `Map Pin (${lat.toFixed(2)}, ${lng.toFixed(2)})`;
+        await getWeatherByCoords(lat, lng, label, "", false);
+    });
+
+    const resetBtn = document.getElementById("resetSriLankaBtn");
+    if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+            leafletMap.setView(SRI_LANKA_CENTER, SRI_LANKA_ZOOM, { animate: true });
+        });
+    }
+}
+
+function updateMapMarker(lat, lon, titleText, tempText) {
+    if (!leafletMap || typeof L === "undefined") return;
+
+    const coords = [Number(lat), Number(lon)];
+    if (!activeMarker) {
+        activeMarker = L.marker(coords).addTo(leafletMap);
+    } else {
+        activeMarker.setLatLng(coords);
+    }
+
+    activeMarker.bindPopup(`<strong>${titleText}</strong><br>${tempText}`).openPopup();
+    leafletMap.flyTo(coords, Math.max(leafletMap.getZoom(), 8), { duration: 0.9 });
+}
+
+// ==========================================================
+// GEOCODING, FORECAST & AIR QUALITY FETCHING
 // ==========================================================
 async function searchCity(city) {
     setLoadingState(true);
@@ -312,25 +399,45 @@ async function searchCity(city) {
     }
 }
 
+async function fetchAirQuality(latitude, longitude) {
+    try {
+        const aqURL =
+            `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&current=us_aqi`;
+        const res = await fetch(aqURL);
+        if (!res.ok) return null;
+        const json = await res.json();
+        return json?.current?.us_aqi ?? null;
+    } catch {
+        return null;
+    }
+}
+
 async function getWeatherByCoords(latitude, longitude, city, country, saveHistory = false) {
     setLoadingState(true);
 
     try {
         const weatherURL =
             `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_gusts_10m,visibility` +
             `&hourly=temperature_2m,weather_code,precipitation_probability` +
             `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset` +
             `&timezone=auto&wind_speed_unit=kmh&forecast_days=7`;
 
-        const response = await fetch(weatherURL);
+        const [response, usAqi] = await Promise.all([
+            fetch(weatherURL),
+            fetchAirQuality(latitude, longitude)
+        ]);
+
         if (!response.ok) throw new Error("Unable to fetch weather forecast data.");
 
         const data = await response.json();
-        lastWeatherPayload = { data, city, country, latitude, longitude };
+        lastWeatherPayload = { data, city, country, latitude, longitude, usAqi };
 
         renderWeather();
         syncFavoriteButtonState();
+
+        const fullLabel = country ? `${city}, ${country}` : city;
+        updateMapMarker(latitude, longitude, fullLabel, formatTemp(data.current.temperature_2m));
 
         if (saveHistory) {
             saveRecentCity(city.split(",")[0]);
@@ -350,20 +457,24 @@ async function getWeatherByCoords(latitude, longitude, city, country, saveHistor
 function renderWeather() {
     if (!lastWeatherPayload) return;
 
-    const { data, city, country, latitude, longitude } = lastWeatherPayload;
+    const { data, city, country, latitude, longitude, usAqi } = lastWeatherPayload;
     const current = data.current;
     const daily = data.daily;
     const weather = getWeatherInfo(current.weather_code);
+    const fullCity = country ? `${city}, ${country}` : city;
 
-    setText("cityName", country ? `${city}, ${country}` : city);
+    setText("cityName", fullCity);
     setText("temperature", formatTemp(current.temperature_2m));
     setText("condition", weather.condition);
     setText("feelsLike", formatTemp(current.apparent_temperature));
     setText("dewPoint", formatTemp(current.dew_point_2m));
     setText("humidity", `${current.relative_humidity_2m}%`);
     setText("windSpeed", `${current.wind_speed_10m} km/h`);
+    setText("windGusts", typeof current.wind_gusts_10m === "number" ? `${current.wind_gusts_10m} km/h` : "--");
     setText("pressure", `${Math.round(current.pressure_msl)} hPa`);
     setText("precipitation", `${current.precipitation ?? 0} mm`);
+    setText("visibility", typeof current.visibility === "number" ? `${(current.visibility / 1000).toFixed(1)} km` : "--");
+    setText("airQuality", formatAqi(usAqi));
     setText("weatherDescription", weather.description);
     setText("coordsLabel", `${Number(latitude).toFixed(2)}°, ${Number(longitude).toFixed(2)}°`);
 
@@ -394,7 +505,6 @@ function renderWeather() {
         })
     );
 
-    // Dynamic Background Picture based on weather condition
     const bgEl = document.getElementById("weatherBackground");
     if (bgEl) {
         bgEl.style.backgroundImage = `${weather.overlay}, url("${weather.background}")`;
@@ -475,7 +585,6 @@ function drawTempChart(labels, tempsC) {
         return { x, y, val };
     });
 
-    // Area gradient under curve
     const grad = ctx.createLinearGradient(0, padTop, 0, height);
     grad.addColorStop(0, "rgba(0, 210, 255, 0.32)");
     grad.addColorStop(1, "rgba(0, 210, 255, 0.0)");
@@ -488,7 +597,6 @@ function drawTempChart(labels, tempsC) {
     ctx.fillStyle = grad;
     ctx.fill();
 
-    // Line stroke
     ctx.beginPath();
     points.forEach((p, idx) => {
         if (idx === 0) ctx.moveTo(p.x, p.y);
@@ -498,7 +606,6 @@ function drawTempChart(labels, tempsC) {
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Data points & temperature labels
     ctx.font = "600 11px Poppins, sans-serif";
     ctx.textAlign = "center";
 
@@ -556,6 +663,8 @@ function renderDailyForecast(daily) {
 // EVENT LISTENERS & INITIALIZATION
 // ==========================================================
 document.addEventListener("DOMContentLoaded", () => {
+    initWeatherMap();
+
     const searchForm = document.getElementById("searchForm");
     if (searchForm) {
         searchForm.addEventListener("submit", (event) => {
@@ -584,6 +693,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 b.classList.toggle("active", b.dataset.unit === currentUnit);
             });
             renderWeather();
+            if (lastWeatherPayload) {
+                const { city, country, latitude, longitude, data } = lastWeatherPayload;
+                const fullLabel = country ? `${city}, ${country}` : city;
+                updateMapMarker(latitude, longitude, fullLabel, formatTemp(data.current.temperature_2m));
+            }
         });
     });
 
@@ -610,6 +724,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     window.addEventListener("resize", () => {
+        if (leafletMap) leafletMap.invalidateSize();
         if (lastWeatherPayload?.data?.hourly) {
             renderHourlyForecast(lastWeatherPayload.data.hourly, lastWeatherPayload.data.current.time);
         }
