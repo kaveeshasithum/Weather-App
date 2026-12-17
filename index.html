@@ -93,13 +93,13 @@
         </section>
 
         <!-- Main Dashboard Grid -->
-        <div class="row g-4">
+        <div class="row g-4 align-items-stretch">
             <!-- Left Column: Hero Weather Card + Sri Lanka Interactive Map -->
-            <div class="col-lg-4">
-                <div class="d-flex flex-column gap-4 h-100">
+            <div class="col-lg-4 d-flex">
+                <div class="d-flex flex-column gap-4 w-100">
                     <!-- Dynamic Background Weather Card -->
                     <div class="hero-weather-card" id="weatherBackground">
-                        <div class="hero-top d-flex justify-content-between align-items-start w-100">
+                        <div class="hero-top d-flex justify-content-between align-items-start w-100 gap-2">
                             <div>
                                 <span class="badge-live" id="statusLabel">
                                     <i class="fa-solid fa-circle-dot me-1"></i>Live Weather
@@ -123,12 +123,12 @@
                         <div class="hero-bottom w-100 d-flex flex-column gap-2">
                             <div class="sun-bar d-flex justify-content-between align-items-center">
                                 <div>
-                                    <i class="fa-solid fa-sunrise text-warning me-1"></i>
+                                    <i class="fa-solid fa-sun text-warning me-1"></i>
                                     <span class="small text-white-50">Sunrise:</span>
                                     <strong class="small ms-1" id="sunriseTime">--:--</strong>
                                 </div>
                                 <div>
-                                    <i class="fa-solid fa-sunset text-info me-1"></i>
+                                    <i class="fa-solid fa-moon text-info me-1"></i>
                                     <span class="small text-white-50">Sunset:</span>
                                     <strong class="small ms-1" id="sunsetTime">--:--</strong>
                                 </div>
@@ -142,16 +142,16 @@
                                     Loading weather information...
                                 </p>
                                 <div class="smart-tip" id="smartTip">
-                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>
+                                    <i class="fa-solid fa-wand-magic-sparkles mt-1"></i>
                                     <span>Checking conditions for today's tip...</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Interactive Sri Lanka & World Map Card -->
-                    <div class="panel-card map-panel">
-                        <div class="panel-header mb-2">
+                    <!-- Interactive Sri Lanka Map Card -->
+                    <div class="panel-card map-panel flex-grow-1">
+                        <div class="panel-header mb-1">
                             <h4 class="mb-0">
                                 <i class="fa-solid fa-map-location-dot me-2 text-info"></i>Sri Lanka Weather Map
                             </h4>
@@ -160,16 +160,19 @@
                             </button>
                         </div>
                         <p class="map-hint mb-2">
-                            Click any major SL city pin or tap anywhere on the map to check live weather.
+                            Click a city pin below, on the map, or tap any spot to load weather.
                         </p>
                         <div id="weatherMap" class="weather-map-box"></div>
+
+                        <!-- Quick Sri Lanka Cities Strip -->
+                        <div class="sl-quick-cities mt-3" id="slQuickCities"></div>
                     </div>
                 </div>
             </div>
 
             <!-- Right Analytics Column -->
-            <div class="col-lg-8">
-                <div class="d-flex flex-column gap-4 h-100">
+            <div class="col-lg-8 d-flex">
+                <div class="d-flex flex-column gap-4 w-100">
                     <!-- Weather Metrics Grid -->
                     <div class="panel-card">
                         <div class="panel-header mb-3">
@@ -219,7 +222,7 @@
                             </div>
 
                             <div class="metric-tile">
-                                <div class="metric-icon"><i class="fa-solid fa-dewpoint"></i></div>
+                                <div class="metric-icon"><i class="fa-solid fa-water"></i></div>
                                 <div>
                                     <div class="metric-label">Dew Point</div>
                                     <div class="metric-value" id="dewPoint">--°C</div>
@@ -227,7 +230,7 @@
                             </div>
 
                             <div class="metric-tile">
-                                <div class="metric-icon"><i class="fa-solid fa-wind-warning"></i></div>
+                                <div class="metric-icon"><i class="fa-solid fa-leaf"></i></div>
                                 <div>
                                     <div class="metric-label">US Air Quality</div>
                                     <div class="metric-value" id="airQuality">--</div>
