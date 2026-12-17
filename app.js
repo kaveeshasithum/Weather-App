@@ -1,8 +1,8 @@
 // ==========================================================
 // CONSTANTS & STATE
 // ==========================================================
-const RECENT_KEY = "atmosphere_pro_recent_cities_v3";
-const FAVORITES_KEY = "atmosphere_pro_favorite_cities_v3";
+const RECENT_KEY = "atmosphere_pro_recent_cities_v4";
+const FAVORITES_KEY = "atmosphere_pro_favorite_cities_v4";
 const DEFAULT_CITY = "Colombo";
 
 const SRI_LANKA_CENTER = [7.8731, 80.7718];
@@ -147,10 +147,12 @@ function formatAqi(aqiVal) {
 
 function buildSmartTip(current, uvMax, rainMax) {
     const code = current.weather_code;
+    const isDay = current.is_day === 1;
+
     if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code) || (rainMax ?? 0) >= 60) {
         return "Carry an umbrella or raincoat and allow extra travel time.";
     }
-    if (typeof uvMax === "number" && uvMax >= 7) {
+    if (isDay && typeof uvMax === "number" && uvMax >= 7) {
         return "High UV today — wear sunglasses, a hat, and sunscreen outdoors.";
     }
     if (current.temperature_2m >= 32) {
@@ -158,6 +160,9 @@ function buildSmartTip(current, uvMax, rainMax) {
     }
     if (current.temperature_2m <= 16) {
         return "Cooler temperatures — a light jacket or hoodie is recommended.";
+    }
+    if (!isDay) {
+        return "Calm evening/night conditions — pleasant for a relaxed walk or indoor rest.";
     }
     return "Comfortable weather conditions for outdoor plans and commuting.";
 }
@@ -297,6 +302,24 @@ function renderFavoriteCities() {
     });
 }
 
+function renderQuickSriLankaCities(activeName = "") {
+    const box = document.getElementById("slQuickCities");
+    if (!box) return;
+
+    box.innerHTML = "";
+    SL_MAJOR_CITIES.forEach((city) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const isActive = activeName.toLowerCase().includes(city.name.toLowerCase());
+        btn.className = `sl-city-btn${isActive ? " active-sl" : ""}`;
+        btn.textContent = city.name;
+        btn.addEventListener("click", () => {
+            getWeatherByCoords(city.lat, city.lon, city.name, "Sri Lanka", true);
+        });
+        box.appendChild(btn);
+    });
+}
+
 // ==========================================================
 // SRI LANKA & WORLD INTERACTIVE MAP (LEAFLET)
 // ==========================================================
@@ -323,7 +346,7 @@ function initWeatherMap() {
             color: "#ffffff",
             weight: 1.5,
             opacity: 1,
-            fillOpacity: 0.9
+            fillOpacity: 0.92
         }).addTo(leafletMap);
 
         pin.bindTooltip(city.name, { direction: "top", offset: [0, -4] });
@@ -336,8 +359,8 @@ function initWeatherMap() {
     // Click anywhere on the map to fetch weather for that location
     leafletMap.on("click", async (e) => {
         const { lat, lng } = e.latlng;
-        const label = `Map Pin (${lat.toFixed(2)}, ${lng.toFixed(2)})`;
-        await getWeatherByCoords(lat, lng, label, "", false);
+        const resolved = await reverseGeocodePlace(lat, lng);
+        await getWeatherByCoords(lat, lng, resolved.name, resolved.country, false);
     });
 
     const resetBtn = document.getElementById("resetSriLankaBtn");
@@ -346,6 +369,32 @@ function initWeatherMap() {
             leafletMap.setView(SRI_LANKA_CENTER, SRI_LANKA_ZOOM, { animate: true });
         });
     }
+
+    renderQuickSriLankaCities(DEFAULT_CITY);
+}
+
+async function reverseGeocodePlace(lat, lon) {
+    try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=10`;
+        const res = await fetch(url, { headers: { Accept: "application/json" } });
+        if (res.ok) {
+            const data = await res.json();
+            const addr = data?.address || {};
+            const place =
+                addr.city ||
+                addr.town ||
+                addr.municipality ||
+                addr.county ||
+                addr.state ||
+                "Selected Area";
+            const country = addr.country || "";
+            return { name: place, country };
+        }
+    } catch {}
+    return {
+        name: `Location (${Number(lat).toFixed(2)}, ${Number(lon).toFixed(2)})`,
+        country: ""
+    };
 }
 
 function updateMapMarker(lat, lon, titleText, tempText) {
@@ -358,8 +407,10 @@ function updateMapMarker(lat, lon, titleText, tempText) {
         activeMarker.setLatLng(coords);
     }
 
-    activeMarker.bindPopup(`<strong>${titleText}</strong><br>${tempText}`).openPopup();
-    leafletMap.flyTo(coords, Math.max(leafletMap.getZoom(), 8), { duration: 0.9 });
+    activeMarker.bindPopup(
+        `<div style="font-size:12px;line-height:1.4"><strong>${titleText}</strong><br><span style="color:#00d2ff;font-weight:600">${tempText}</span></div>`
+    );
+    leafletMap.flyTo(coords, Math.max(leafletMap.getZoom(), 8), { duration: 0.85 });
 }
 
 // ==========================================================
@@ -418,7 +469,7 @@ async function getWeatherByCoords(latitude, longitude, city, country, saveHistor
     try {
         const weatherURL =
             `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_gusts_10m,visibility` +
+            `&current=temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_gusts_10m,visibility,is_day` +
             `&hourly=temperature_2m,weather_code,precipitation_probability` +
             `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset` +
             `&timezone=auto&wind_speed_unit=kmh&forecast_days=7`;
@@ -435,6 +486,7 @@ async function getWeatherByCoords(latitude, longitude, city, country, saveHistor
 
         renderWeather();
         syncFavoriteButtonState();
+        renderQuickSriLankaCities(city);
 
         const fullLabel = country ? `${city}, ${country}` : city;
         updateMapMarker(latitude, longitude, fullLabel, formatTemp(data.current.temperature_2m));
@@ -486,7 +538,7 @@ function renderWeather() {
 
     const tipEl = document.getElementById("smartTip");
     if (tipEl) {
-        tipEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles me-1"></i><span>${buildSmartTip(current, uvMax, rainMax)}</span>`;
+        tipEl.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles mt-1"></i><span>${buildSmartTip(current, uvMax, rainMax)}</span>`;
     }
 
     const mainIcon = document.getElementById("mainIcon");
