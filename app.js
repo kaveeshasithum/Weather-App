@@ -106,12 +106,7 @@ async function searchCity(city) {
     let searchButton = document.getElementById("searchButton");
 
 
-    // Loading Animation
 
-    condition.textContent = "Loading...";
-    searchButton.disabled = true;
-    searchButton.innerHTML =
-        '<i class="fa-solid fa-spinner fa-spin"></i>';
 
 
     try {
