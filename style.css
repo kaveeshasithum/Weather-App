@@ -1,9 +1,11 @@
 /* ==================================================
-   THEME VARIABLES
+   THEME VARIABLES & DYNAMIC WEATHER PAGE BACKGROUNDS
 ================================================== */
 :root {
     --bg-base: #050b14;
-    --bg-gradient: radial-gradient(circle at 15% 10%, #103256 0%, #071324 48%, #040911 100%);
+    --bg-gradient: radial-gradient(circle at 15% 12%, #133b66 0%, #071528 50%, #030811 100%);
+    --orb-1: rgba(0, 210, 255, 0.22);
+    --orb-2: rgba(59, 130, 246, 0.20);
     --card-glass: rgba(15, 25, 42, 0.80);
     --tile-glass: rgba(255, 255, 255, 0.05);
     --tile-hover: rgba(255, 255, 255, 0.11);
@@ -15,6 +17,24 @@
     --text-dim: #94a3b8;
 }
 
+body[data-weather-theme="sunny"] {
+    --bg-gradient: radial-gradient(circle at 18% 10%, #2b4c7e 0%, #162844 48%, #070e1a 100%);
+    --orb-1: rgba(251, 191, 36, 0.22);
+    --orb-2: rgba(56, 189, 248, 0.20);
+}
+
+body[data-weather-theme="rain"] {
+    --bg-gradient: radial-gradient(circle at 18% 10%, #0d2b45 0%, #061526 52%, #02070f 100%);
+    --orb-1: rgba(14, 165, 233, 0.20);
+    --orb-2: rgba(99, 102, 241, 0.18);
+}
+
+body[data-weather-theme="cloudy"] {
+    --bg-gradient: radial-gradient(circle at 15% 12%, #133b66 0%, #071528 50%, #030811 100%);
+    --orb-1: rgba(0, 210, 255, 0.22);
+    --orb-2: rgba(59, 130, 246, 0.20);
+}
+
 * {
     margin: 0;
     padding: 0;
@@ -24,13 +44,43 @@
 body {
     font-family: "Poppins", Arial, sans-serif;
     background: var(--bg-gradient);
+    background-attachment: fixed;
     color: var(--text-main);
     min-height: 100vh;
     overflow-x: hidden;
     line-height: 1.5;
+    position: relative;
+    transition: background 0.9s ease;
+}
+
+/* Subtle Atmospheric Dot Pattern + Ambient Glow Orbs */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+        radial-gradient(circle at 12% 18%, var(--orb-1), transparent 36%),
+        radial-gradient(circle at 88% 82%, var(--orb-2), transparent 38%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 26px 26px;
+    pointer-events: none;
+    z-index: 0;
+    animation: ambientDrift 14s ease-in-out infinite alternate;
+    transition: background-image 0.9s ease;
+}
+
+@keyframes ambientDrift {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+    100% {
+        transform: scale(1.04) translate3d(12px, -10px, 0);
+    }
 }
 
 .main-container {
+    position: relative;
+    z-index: 1;
     padding: 30px 18px 44px;
     max-width: 1360px;
 }
@@ -462,7 +512,6 @@ body {
     color: var(--text-dim);
 }
 
-/* Uniform 3x3 Metric Boxes */
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -521,7 +570,6 @@ body {
     line-height: 1.25;
 }
 
-/* Chart Box */
 .chart-wrapper {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--border-subtle);
@@ -534,7 +582,6 @@ body {
     display: block;
 }
 
-/* Uniform Hourly Cards */
 .hourly-strip {
     display: grid;
     grid-template-columns: repeat(8, minmax(88px, 1fr));
@@ -595,7 +642,6 @@ body {
     margin-top: 2px;
 }
 
-/* Uniform 7-Day Forecast Rows */
 .daily-list {
     display: flex;
     flex-direction: column;
