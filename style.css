@@ -4,7 +4,7 @@
 :root {
     --bg-base: #050b14;
     --bg-gradient: radial-gradient(circle at 15% 10%, #103256 0%, #071324 48%, #040911 100%);
-    --card-glass: rgba(15, 25, 42, 0.76);
+    --card-glass: rgba(15, 25, 42, 0.78);
     --tile-glass: rgba(255, 255, 255, 0.05);
     --tile-hover: rgba(255, 255, 255, 0.11);
     --border-subtle: rgba(255, 255, 255, 0.11);
@@ -31,7 +31,7 @@ body {
 
 .main-container {
     padding: 32px 18px 44px;
-    max-width: 1320px;
+    max-width: 1360px;
 }
 
 /* ==================================================
@@ -99,7 +99,7 @@ body {
 }
 
 /* ==================================================
-   SEARCH PANEL & CHIPS (FAVORITES & RECENT)
+   SEARCH PANEL & CHIPS
 ================================================== */
 .search-panel {
     background: var(--card-glass);
@@ -215,10 +215,9 @@ body {
    HERO WEATHER CARD (DYNAMIC BACKGROUND PICTURE)
 ================================================== */
 .hero-weather-card {
-    height: 100%;
-    min-height: 640px;
+    min-height: 540px;
     border-radius: 26px;
-    padding: 28px;
+    padding: 26px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -248,14 +247,14 @@ body {
 }
 
 .city-heading {
-    font-size: 1.55rem;
+    font-size: 1.5rem;
     font-weight: 700;
     text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
 }
 
 .local-time {
     color: rgba(255, 255, 255, 0.85);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
 }
 
 .coords-tag {
@@ -269,11 +268,11 @@ body {
 
 .hero-center {
     text-align: center;
-    padding: 16px 0;
+    padding: 12px 0;
 }
 
 .main-weather-icon {
-    font-size: 76px;
+    font-size: 72px;
     background: linear-gradient(180deg, #fff5b7, #fbbf24);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -283,20 +282,20 @@ body {
 
 @keyframes floatSlow {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-9px); }
+    50% { transform: translateY(-8px); }
 }
 
 .temp-display {
-    font-size: 5rem;
+    font-size: 4.6rem;
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -2px;
-    margin-top: 8px;
+    margin-top: 6px;
     text-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 
 .condition-text {
-    font-size: 1.35rem;
+    font-size: 1.25rem;
     font-weight: 500;
     color: #f1f5f9;
     margin-top: 4px;
@@ -308,9 +307,9 @@ body {
     background: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 6px 14px;
+    padding: 5px 14px;
     border-radius: 999px;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #e2e8f0;
 }
 
@@ -319,42 +318,89 @@ body {
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 14px;
-    padding: 10px 14px;
+    padding: 9px 14px;
 }
 
 .summary-box {
-    background: rgba(6, 15, 28, 0.76);
+    background: rgba(6, 15, 28, 0.78);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-left: 4px solid var(--accent);
     border-radius: 16px;
-    padding: 14px 16px;
+    padding: 13px 15px;
 }
 
 .summary-title {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     font-weight: 600;
     color: var(--accent);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
 }
 
 .summary-box p {
-    font-size: 0.86rem;
+    font-size: 0.84rem;
     color: #e2e8f0;
-    line-height: 1.45;
+    line-height: 1.4;
 }
 
 .smart-tip {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #7dd3fc;
     background: rgba(14, 165, 233, 0.12);
     border: 1px solid rgba(125, 211, 252, 0.22);
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 7px 10px;
 }
 
 /* ==================================================
-   RIGHT PANEL CARDS, CHART, METRICS, HOURLY & 7-DAY
+   SRI LANKA & WORLD MAP PANEL
+================================================== */
+.map-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-hint {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+}
+
+.map-reset-btn {
+    background: var(--tile-glass);
+    border: 1px solid var(--border-subtle);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 9px;
+    transition: all 0.2s ease;
+}
+
+.map-reset-btn:hover {
+    background: rgba(0, 210, 255, 0.18);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
+.weather-map-box {
+    width: 100%;
+    height: 310px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    z-index: 1;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+    background: #0b192d;
+    color: #f8fafc;
+    border: 1px solid rgba(0, 210, 255, 0.3);
+}
+
+/* ==================================================
+   RIGHT PANEL CARDS, METRICS, CHART, HOURLY & 7-DAY
 ================================================== */
 .panel-card {
     background: var(--card-glass);
@@ -424,7 +470,7 @@ body {
 }
 
 .metric-value {
-    font-size: 1.15rem;
+    font-size: 1.12rem;
     font-weight: 700;
     color: #ffffff;
 }
@@ -555,7 +601,7 @@ body {
 ================================================== */
 @media (max-width: 991px) {
     .hero-weather-card {
-        min-height: 480px;
+        min-height: 460px;
     }
 
     .metrics-grid {
@@ -570,6 +616,10 @@ body {
 
     .temp-display {
         font-size: 4rem;
+    }
+
+    .weather-map-box {
+        height: 260px;
     }
 
     .daily-row {
