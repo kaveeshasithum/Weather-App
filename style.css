@@ -4,13 +4,13 @@
 :root {
     --bg-base: #050b14;
     --bg-gradient: radial-gradient(circle at 15% 10%, #103256 0%, #071324 48%, #040911 100%);
-    --card-glass: rgba(15, 25, 42, 0.78);
+    --card-glass: rgba(15, 25, 42, 0.80);
     --tile-glass: rgba(255, 255, 255, 0.05);
     --tile-hover: rgba(255, 255, 255, 0.11);
-    --border-subtle: rgba(255, 255, 255, 0.11);
+    --border-subtle: rgba(255, 255, 255, 0.12);
     --accent: #00d2ff;
     --accent-2: #3b82f6;
-    --accent-glow: rgba(0, 210, 255, 0.3);
+    --accent-glow: rgba(0, 210, 255, 0.28);
     --text-main: #f8fafc;
     --text-dim: #94a3b8;
 }
@@ -27,10 +27,11 @@ body {
     color: var(--text-main);
     min-height: 100vh;
     overflow-x: hidden;
+    line-height: 1.5;
 }
 
 .main-container {
-    padding: 32px 18px 44px;
+    padding: 30px 18px 44px;
     max-width: 1360px;
 }
 
@@ -38,14 +39,14 @@ body {
    HEADER & CONTROLS
 ================================================== */
 .app-title {
-    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-size: clamp(1.5rem, 2.5vw, 2.2rem);
     font-weight: 700;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.4px;
 }
 
 .app-subtitle {
     color: var(--text-dim);
-    font-size: 0.92rem;
+    font-size: 0.9rem;
 }
 
 .glass-btn {
@@ -54,16 +55,18 @@ body {
     border: 1px solid var(--border-subtle);
     border-radius: 12px;
     padding: 8px 16px;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 500;
-    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.22s ease;
 }
 
 .glass-btn:hover:not(:disabled) {
     background: rgba(0, 210, 255, 0.16);
     border-color: var(--accent);
     color: #ffffff;
-    box-shadow: 0 0 18px var(--accent-glow);
+    box-shadow: 0 0 16px var(--accent-glow);
 }
 
 .glass-btn.favorited {
@@ -125,14 +128,14 @@ body {
 }
 
 .search-box input {
-    height: 50px;
-    padding-left: 46px;
+    height: 48px;
+    padding-left: 44px;
     padding-right: 16px;
     border-radius: 14px;
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid var(--border-subtle);
     color: #ffffff;
-    font-size: 0.94rem;
+    font-size: 0.92rem;
 }
 
 .search-box input::placeholder {
@@ -147,19 +150,20 @@ body {
 }
 
 .search-btn {
-    width: 54px;
-    height: 50px;
+    width: 52px;
+    height: 48px;
     border-radius: 14px;
     border: none;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     color: #ffffff;
     font-size: 1rem;
+    flex-shrink: 0;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .search-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 22px var(--accent-glow);
+    box-shadow: 0 8px 20px var(--accent-glow);
     color: #ffffff;
 }
 
@@ -171,9 +175,10 @@ body {
 }
 
 .chips-label {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-dim);
     font-weight: 500;
+    min-width: 72px;
 }
 
 .chips-list {
@@ -186,8 +191,8 @@ body {
     background: var(--tile-glass);
     border: 1px solid var(--border-subtle);
     color: #e2e8f0;
-    font-size: 0.8rem;
-    padding: 4px 13px;
+    font-size: 0.78rem;
+    padding: 5px 13px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -215,9 +220,9 @@ body {
    HERO WEATHER CARD (DYNAMIC BACKGROUND PICTURE)
 ================================================== */
 .hero-weather-card {
-    min-height: 540px;
-    border-radius: 26px;
-    padding: 26px;
+    min-height: 495px;
+    border-radius: 24px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -240,39 +245,40 @@ body {
     background: rgba(0, 210, 255, 0.2);
     border: 1px solid rgba(0, 210, 255, 0.45);
     color: #e0f7ff;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
     padding: 4px 11px;
     border-radius: 999px;
 }
 
 .city-heading {
-    font-size: 1.5rem;
+    font-size: 1.42rem;
     font-weight: 700;
     text-shadow: 0 3px 12px rgba(0, 0, 0, 0.55);
 }
 
 .local-time {
     color: rgba(255, 255, 255, 0.85);
-    font-size: 0.86rem;
+    font-size: 0.84rem;
 }
 
 .coords-tag {
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(0, 0, 0, 0.48);
     backdrop-filter: blur(6px);
     padding: 4px 10px;
     border-radius: 8px;
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     color: #cbd5e1;
+    white-space: nowrap;
 }
 
 .hero-center {
     text-align: center;
-    padding: 12px 0;
+    padding: 10px 0;
 }
 
 .main-weather-icon {
-    font-size: 72px;
+    font-size: 66px;
     background: linear-gradient(180deg, #fff5b7, #fbbf24);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -282,11 +288,11 @@ body {
 
 @keyframes floatSlow {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
+    50% { transform: translateY(-7px); }
 }
 
 .temp-display {
-    font-size: 4.6rem;
+    font-size: 4.3rem;
     font-weight: 700;
     line-height: 1.05;
     letter-spacing: -2px;
@@ -295,7 +301,7 @@ body {
 }
 
 .condition-text {
-    font-size: 1.25rem;
+    font-size: 1.18rem;
     font-weight: 500;
     color: #f1f5f9;
     margin-top: 4px;
@@ -304,7 +310,7 @@ body {
 .precip-pill {
     display: inline-flex;
     align-items: center;
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(0, 0, 0, 0.48);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 5px 14px;
@@ -314,7 +320,7 @@ body {
 }
 
 .sun-bar {
-    background: rgba(6, 15, 28, 0.68);
+    background: rgba(6, 15, 28, 0.74);
     backdrop-filter: blur(8px);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 14px;
@@ -322,7 +328,7 @@ body {
 }
 
 .summary-box {
-    background: rgba(6, 15, 28, 0.78);
+    background: rgba(6, 15, 28, 0.82);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-left: 4px solid var(--accent);
@@ -338,22 +344,24 @@ body {
 }
 
 .summary-box p {
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     color: #e2e8f0;
-    line-height: 1.4;
 }
 
 .smart-tip {
     font-size: 0.78rem;
     color: #7dd3fc;
-    background: rgba(14, 165, 233, 0.12);
-    border: 1px solid rgba(125, 211, 252, 0.22);
+    background: rgba(14, 165, 233, 0.13);
+    border: 1px solid rgba(125, 211, 252, 0.24);
     border-radius: 10px;
-    padding: 7px 10px;
+    padding: 8px 11px;
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
 }
 
 /* ==================================================
-   SRI LANKA & WORLD MAP PANEL
+   SRI LANKA MAP PANEL
 ================================================== */
 .map-panel {
     flex-grow: 1;
@@ -372,7 +380,7 @@ body {
     color: var(--accent);
     font-size: 0.75rem;
     font-weight: 500;
-    padding: 4px 10px;
+    padding: 5px 11px;
     border-radius: 9px;
     transition: all 0.2s ease;
 }
@@ -385,22 +393,48 @@ body {
 
 .weather-map-box {
     width: 100%;
-    height: 310px;
+    height: 365px;
     border-radius: 16px;
     overflow: hidden;
     border: 1px solid var(--border-subtle);
     z-index: 1;
 }
 
+.sl-quick-cities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.sl-city-btn {
+    background: var(--tile-glass);
+    border: 1px solid var(--border-subtle);
+    color: #cbd5e1;
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.sl-city-btn:hover,
+.sl-city-btn.active-sl {
+    background: rgba(0, 210, 255, 0.18);
+    border-color: var(--accent);
+    color: #ffffff;
+}
+
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
     background: #0b192d;
     color: #f8fafc;
-    border: 1px solid rgba(0, 210, 255, 0.3);
+    border: 1px solid rgba(0, 210, 255, 0.35);
+    border-radius: 10px;
 }
 
 /* ==================================================
-   RIGHT PANEL CARDS, METRICS, CHART, HOURLY & 7-DAY
+   RIGHT PANEL CARDS, UNIFORM BOXES, CHART & LISTS
 ================================================== */
 .panel-card {
     background: var(--card-glass);
@@ -419,7 +453,7 @@ body {
 }
 
 .panel-header h4 {
-    font-size: 1.08rem;
+    font-size: 1.06rem;
     font-weight: 600;
 }
 
@@ -428,16 +462,20 @@ body {
     color: var(--text-dim);
 }
 
+/* Uniform 3x3 Metric Boxes */
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 14px;
+    align-items: stretch;
 }
 
 .metric-tile {
     display: flex;
     align-items: center;
     gap: 14px;
+    min-height: 78px;
+    height: 100%;
     background: var(--tile-glass);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
@@ -447,34 +485,43 @@ body {
 
 .metric-tile:hover {
     background: var(--tile-hover);
-    border-color: rgba(0, 210, 255, 0.35);
+    border-color: rgba(0, 210, 255, 0.38);
     transform: translateY(-2px);
 }
 
+.metric-tile > div:last-child {
+    min-width: 0;
+}
+
 .metric-icon {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 12px;
     background: rgba(0, 210, 255, 0.14);
     color: var(--accent);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
     flex-shrink: 0;
 }
 
 .metric-label {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: var(--text-dim);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .metric-value {
-    font-size: 1.12rem;
+    font-size: 1.08rem;
     font-weight: 700;
     color: #ffffff;
+    line-height: 1.25;
 }
 
+/* Chart Box */
 .chart-wrapper {
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid var(--border-subtle);
@@ -487,13 +534,14 @@ body {
     display: block;
 }
 
-/* Hourly Strip */
+/* Uniform Hourly Cards */
 .hourly-strip {
     display: grid;
-    grid-template-columns: repeat(8, minmax(84px, 1fr));
+    grid-template-columns: repeat(8, minmax(88px, 1fr));
     gap: 10px;
     overflow-x: auto;
     padding-bottom: 6px;
+    align-items: stretch;
 }
 
 .hourly-strip::-webkit-scrollbar {
@@ -509,7 +557,12 @@ body {
     border: 1px solid var(--border-subtle);
     border-radius: 15px;
     padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
     text-align: center;
+    min-height: 112px;
     transition: all 0.2s ease;
 }
 
@@ -528,7 +581,7 @@ body {
 .hourly-icon {
     font-size: 1.15rem;
     color: #fcd34d;
-    margin: 7px 0;
+    margin: 6px 0;
 }
 
 .hourly-temp {
@@ -542,7 +595,7 @@ body {
     margin-top: 2px;
 }
 
-/* 7-Day Daily Forecast */
+/* Uniform 7-Day Forecast Rows */
 .daily-list {
     display: flex;
     flex-direction: column;
@@ -551,39 +604,46 @@ body {
 
 .daily-row {
     display: grid;
-    grid-template-columns: 115px 40px 1fr auto;
+    grid-template-columns: 124px 36px 1fr auto;
     align-items: center;
     gap: 12px;
+    min-height: 48px;
     background: var(--tile-glass);
     border: 1px solid var(--border-subtle);
     border-radius: 14px;
     padding: 10px 16px;
     font-size: 0.88rem;
-    transition: background 0.2s ease;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .daily-row:hover {
     background: var(--tile-hover);
+    border-color: rgba(0, 210, 255, 0.28);
 }
 
 .daily-day {
     font-weight: 600;
+    white-space: nowrap;
 }
 
 .daily-icon {
     color: #fcd34d;
     text-align: center;
-    font-size: 1.1rem;
+    font-size: 1.08rem;
 }
 
 .daily-cond {
     color: var(--text-dim);
     font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .daily-temps {
     font-weight: 600;
     white-space: nowrap;
+    text-align: right;
 }
 
 .daily-low {
@@ -615,15 +675,15 @@ body {
     }
 
     .temp-display {
-        font-size: 4rem;
+        font-size: 3.9rem;
     }
 
     .weather-map-box {
-        height: 260px;
+        height: 280px;
     }
 
     .daily-row {
-        grid-template-columns: 95px 32px 1fr auto;
+        grid-template-columns: 98px 30px 1fr auto;
         padding: 10px 12px;
         gap: 8px;
     }
