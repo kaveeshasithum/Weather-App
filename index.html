@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>World Weather App</title>
+    <title>Atmosphere Pro — World Weather Dashboard</title>
 
-    <!-- Google Fonts (Poppins) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -22,159 +22,187 @@
 </head>
 
 <body>
-    <div class="container main-container">
-        <!-- Header -->
-        <div class="app-header text-center text-white mb-4">
-            <h1 class="fw-bold">
-                <i class="fa-solid fa-cloud-sun text-info me-2"></i>
-                World Weather App
-            </h1>
-            <p class="text-white-50 mb-0">
-                Real-Time Global Weather &amp; Hourly Forecast
-            </p>
-        </div>
-
-        <!-- Main Weather Card -->
-        <div class="weather-card">
-            <!-- Left Panel -->
-            <div class="weather-left" id="weatherBackground">
-                <div class="top-section w-100 d-flex justify-content-between align-items-start">
-                    <div class="text-start">
-                        <h3 class="mb-0">
-                            <i class="fa-solid fa-location-dot me-1"></i>
-                            <span id="cityName">Colombo, Sri Lanka</span>
-                        </h3>
-                        <p id="localTime" class="mb-0 small">--:--</p>
-                    </div>
-
-                    <!-- °C / °F Toggle -->
-                    <div class="unit-toggle" role="group" aria-label="Temperature unit">
-                        <button type="button" id="btnC" class="unit-btn active" data-unit="C">°C</button>
-                        <button type="button" id="btnF" class="unit-btn" data-unit="F">°F</button>
-                    </div>
-                </div>
-
-                <!-- Main Weather -->
-                <div class="weather-main">
-                    <i id="mainIcon" class="fa-solid fa-cloud weather-icon"></i>
-                    <h1 id="temperature">--°C</h1>
-                    <h3 id="condition">Loading...</h3>
-                    <span class="precip-pill" id="precipitationBadge">
-                        <i class="fa-solid fa-umbrella me-1"></i>
-                        <span id="precipitation">0.0 mm</span>
-                    </span>
-                </div>
-
-                <!-- Bottom Status -->
-                <div class="date-section w-100 d-flex justify-content-between align-items-center">
-                    <h5 id="statusLabel" class="mb-0">
-                        <i class="fa-solid fa-circle-dot text-info me-1"></i>
-                        Live Weather
-                    </h5>
-                    <span class="small text-white-50" id="coordsLabel">--</span>
-                </div>
+    <div class="container-xxl main-container">
+        <!-- Top Bar -->
+        <header class="top-bar d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h1 class="app-title mb-1">
+                    <i class="fa-solid fa-cloud-sun text-info me-2"></i>
+                    Atmosphere Weather Pro
+                </h1>
+                <p class="app-subtitle mb-0">
+                    Global Live Weather, Hourly &amp; 7-Day Forecast
+                </p>
             </div>
 
-            <!-- Right Panel -->
-            <div class="weather-right">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                    <h3 class="fw-bold mb-0">Explore Cities</h3>
-                    <button type="button" class="btn location-btn" id="locationButton" title="Use current GPS location">
-                        <i class="fa-solid fa-crosshairs me-1"></i>
-                        My Location
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <button type="button" class="btn glass-btn" id="locationButton" title="Detect current GPS location">
+                    <i class="fa-solid fa-crosshairs me-1"></i>
+                    My Location
+                </button>
+
+                <div class="unit-toggle" role="group" aria-label="Temperature unit">
+                    <button type="button" id="btnC" class="unit-btn active" data-unit="C">°C</button>
+                    <button type="button" id="btnF" class="unit-btn" data-unit="F">°F</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Search & Recent Cities Bar -->
+        <section class="search-panel mb-4">
+            <form id="searchForm">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-input-icon"></i>
+                    <input
+                        type="text"
+                        id="cityInput"
+                        class="form-control"
+                        placeholder="Search any city or country (e.g., Colombo, Kandy, Tokyo, London)..."
+                        autocomplete="off"
+                        required
+                    >
+                    <button class="btn search-btn" type="submit" id="searchButton">
+                        <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
+            </form>
 
-                <!-- Search Form -->
-                <form id="searchForm">
-                    <div class="search-box">
-                        <input
-                            type="text"
-                            id="cityInput"
-                            class="form-control"
-                            placeholder="Search any city or country (e.g., Kandy, Tokyo)..."
-                            autocomplete="off"
-                            required
-                        >
-                        <button class="btn search-btn" type="submit" id="searchButton" aria-label="Search city">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                        </button>
-                    </div>
-                </form>
+            <div class="recent-searches mt-3" id="recentSearchesContainer">
+                <span class="recent-label">
+                    <i class="fa-solid fa-clock-rotate-left me-1"></i>Recent Searches:
+                </span>
+                <div class="recent-chips" id="recentChips"></div>
+            </div>
+        </section>
 
-                <!-- Recent Searches -->
-                <div class="recent-searches mt-3" id="recentSearchesContainer">
-                    <span class="recent-label">
-                        <i class="fa-solid fa-clock-rotate-left me-1"></i>Recent:
-                    </span>
-                    <div class="recent-chips" id="recentChips"></div>
-                </div>
-
-                <hr class="my-4">
-
-                <!-- Weather Details Grid -->
-                <h5 class="fw-bold mb-3">Weather Details</h5>
-                <div class="weather-details">
-                    <div class="detail-box">
-                        <i class="fa-solid fa-temperature-half detail-icon"></i>
+        <!-- Main Dashboard Grid -->
+        <div class="row g-4">
+            <!-- Left Hero Column (Dynamic Background Picture) -->
+            <div class="col-lg-4">
+                <div class="hero-weather-card" id="weatherBackground">
+                    <div class="hero-top d-flex justify-content-between align-items-start w-100">
                         <div>
-                            <p>Feels Like</p>
-                            <h4 id="feelsLike">--°C</h4>
+                            <span class="badge-live" id="statusLabel">
+                                <i class="fa-solid fa-circle-dot me-1"></i>Live Weather
+                            </span>
+                            <h2 class="city-heading mt-2 mb-0" id="cityName">Colombo, Sri Lanka</h2>
+                            <p class="local-time mb-0" id="localTime">--:--</p>
+                        </div>
+                        <span class="coords-tag" id="coordsLabel">--</span>
+                    </div>
+
+                    <div class="hero-center">
+                        <i id="mainIcon" class="fa-solid fa-cloud main-weather-icon"></i>
+                        <div class="temp-display" id="temperature">--°C</div>
+                        <div class="condition-text" id="condition">Loading...</div>
+                        <div class="precip-pill mt-2">
+                            <i class="fa-solid fa-umbrella me-1"></i>
+                            Precipitation: <span id="precipitation" class="ms-1">0.0 mm</span>
                         </div>
                     </div>
 
-                    <div class="detail-box">
-                        <i class="fa-solid fa-droplet detail-icon"></i>
-                        <div>
-                            <p>Humidity</p>
-                            <h4 id="humidity">--%</h4>
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <i class="fa-solid fa-wind detail-icon"></i>
-                        <div>
-                            <p>Wind Speed</p>
-                            <h4 id="windSpeed">-- km/h</h4>
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <i class="fa-solid fa-gauge detail-icon"></i>
-                        <div>
-                            <p>Pressure</p>
-                            <h4 id="pressure">-- hPa</h4>
+                    <div class="hero-bottom w-100">
+                        <div class="summary-box">
+                            <div class="summary-title">
+                                <i class="fa-solid fa-circle-info me-1"></i>Weather Summary
+                            </div>
+                            <p id="weatherDescription" class="mb-0">
+                                Loading weather information...
+                            </p>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Hourly Forecast -->
-                <div class="hourly-section mt-4">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h5 class="fw-bold mb-0">Upcoming Hours</h5>
-                        <span class="text-muted small">Next 6 intervals</span>
+            <!-- Right Analytics Column -->
+            <div class="col-lg-8">
+                <div class="d-flex flex-column gap-4 h-100">
+                    <!-- Weather Metrics Grid -->
+                    <div class="panel-card">
+                        <div class="panel-header mb-3">
+                            <h4 class="mb-0"><i class="fa-solid fa-sliders me-2 text-info"></i>Current Conditions</h4>
+                            <span class="panel-meta">Real-time telemetry</span>
+                        </div>
+
+                        <div class="metrics-grid">
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-temperature-half"></i></div>
+                                <div>
+                                    <div class="metric-label">Feels Like</div>
+                                    <div class="metric-value" id="feelsLike">--°C</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-droplet"></i></div>
+                                <div>
+                                    <div class="metric-label">Humidity</div>
+                                    <div class="metric-value" id="humidity">--%</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-wind"></i></div>
+                                <div>
+                                    <div class="metric-label">Wind Speed</div>
+                                    <div class="metric-value" id="windSpeed">-- km/h</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-gauge"></i></div>
+                                <div>
+                                    <div class="metric-label">Pressure</div>
+                                    <div class="metric-value" id="pressure">-- hPa</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-sun"></i></div>
+                                <div>
+                                    <div class="metric-label">Max UV Index</div>
+                                    <div class="metric-value" id="uvIndex">--</div>
+                                </div>
+                            </div>
+
+                            <div class="metric-tile">
+                                <div class="metric-icon"><i class="fa-solid fa-dewpoint"></i></div>
+                                <div>
+                                    <div class="metric-label">Dew Point</div>
+                                    <div class="metric-value" id="dewPoint">--°C</div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="hourly-list" id="hourlyList">
-                        <div class="text-muted small">Loading hourly forecast...</div>
+
+                    <!-- Hourly Forecast Strip -->
+                    <div class="panel-card">
+                        <div class="panel-header mb-3">
+                            <h4 class="mb-0"><i class="fa-regular fa-clock me-2 text-info"></i>Hourly Forecast</h4>
+                            <span class="panel-meta">Next 8 hours</span>
+                        </div>
+                        <div class="hourly-strip" id="hourlyList">
+                            <div class="text-secondary small">Loading hourly forecast...</div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Weather Description -->
-                <div class="description-box mt-4">
-                    <h5>
-                        <i class="fa-solid fa-circle-info text-info me-1"></i>
-                        Weather Summary
-                    </h5>
-                    <p id="weatherDescription">
-                        Loading weather information...
-                    </p>
-                </div>
-
-                <div class="footer-text">
-                    Powered by Open-Meteo &bull; Built with HTML, CSS &amp; JavaScript
+                    <!-- 7-Day Forecast -->
+                    <div class="panel-card flex-grow-1">
+                        <div class="panel-header mb-3">
+                            <h4 class="mb-0"><i class="fa-regular fa-calendar-days me-2 text-info"></i>7-Day Outlook</h4>
+                            <span class="panel-meta">High / Low &amp; Rain chance</span>
+                        </div>
+                        <div class="daily-list" id="dailyList">
+                            <div class="text-secondary small">Loading 7-day forecast...</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <footer class="app-footer text-center mt-4">
+            Atmosphere Weather Pro &bull; Powered by Open-Meteo API
+        </footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
