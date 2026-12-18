@@ -791,7 +791,3 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    renderFavoriteCities();
-    renderRecentCities();
-    searchCity(DEFAULT_CITY);
-});
