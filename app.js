@@ -784,7 +784,11 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-
+    window.addEventListener("resize", () => {
+        if (leafletMap) leafletMap.invalidateSize();
+        if (lastWeatherPayload?.data?.hourly) {
+            renderHourlyForecast(lastWeatherPayload.data.hourly, lastWeatherPayload.data.current.time);
+        }
     });
 
     renderFavoriteCities();
