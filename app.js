@@ -76,16 +76,6 @@ function getWeatherInfo(code) {
         };
     }
 
-    if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
-        return {
-            condition: "Rain",
-            description: "Steady or showery rain expected; carry an umbrella.",
-            icon: "fa-cloud-showers-heavy",
-            background: "rain.jpg",
-            overlay: "linear-gradient(180deg, rgba(4, 24, 42, 0.52), rgba(3, 9, 18, 0.90))"
-        };
-    }
-
     if ([71, 73, 75, 77, 85, 86].includes(code)) {
         return {
             condition: "Snow",
