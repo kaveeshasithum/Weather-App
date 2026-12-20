@@ -118,13 +118,6 @@ function getWeatherInfo(code) {
 // ==========================================================
 // UNIT, AQI, SMART TIP & UI HELPERS
 // ==========================================================
-function formatTemp(tempC) {
-    if (typeof tempC !== "number" || Number.isNaN(tempC)) return "--";
-    if (currentUnit === "F") {
-        return `${Math.round((tempC * 9) / 5 + 32)}°F`;
-    }
-    return `${Math.round(tempC)}°C`;
-}
 
 function formatSunTime(isoStr, timeZone) {
     if (!isoStr) return "--:--";
