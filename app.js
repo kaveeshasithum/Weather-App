@@ -17,6 +17,10 @@ const SL_MAJOR_CITIES = [
     { name: "Trincomalee", lat: 8.5874, lon: 81.2152 }
 ];
 
+let currentUnit = "C"; // "C" or "F"
+let lastWeatherPayload = null;
+let leafletMap = null;
+let activeMarker = null;
 
 // ==========================================================
 // WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
