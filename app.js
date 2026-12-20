@@ -46,17 +46,16 @@ function getWeatherInfo(code) {
         };
     }
 
-  
-
-    if ([45, 48].includes(code)) {
+    if (code === 3) {
         return {
-            condition: "Fog",
-            description: "Reduced visibility due to mist or fog patches.",
-            icon: "fa-smog",
+            condition: "Cloudy",
+            description: "Overcast skies with dense cloud cover.",
+            icon: "fa-cloud",
             background: "cloudy.jpg",
-            overlay: "linear-gradient(180deg, rgba(30, 41, 59, 0.55), rgba(6, 12, 22, 0.90))"
+            overlay: "linear-gradient(180deg, rgba(15, 23, 42, 0.55), rgba(4, 10, 20, 0.90))"
         };
     }
+
 
     if ([51, 53, 55, 56, 57].includes(code)) {
         return {
