@@ -36,6 +36,15 @@ function getWeatherInfo(code) {
         };
     }
 
+    if (code === 1 || code === 2) {
+        return {
+            condition: "Partly Cloudy",
+            description: "Scattered clouds with pleasant intervals of sunlight.",
+            icon: "fa-cloud-sun",
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(6, 24, 46, 0.42), rgba(5, 13, 25, 0.86))"
+        };
+    }
 
     if (code === 3) {
         return {
