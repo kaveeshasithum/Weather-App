@@ -86,17 +86,16 @@ function getWeatherInfo(code) {
         };
     }
 
-
-
-    if ([95, 96, 99].includes(code)) {
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
         return {
-            condition: "Thunderstorm",
-            description: "Thunderstorms with heavy rain and gusty winds.",
-            icon: "fa-cloud-bolt",
-            background: "rain.jpg",
-            overlay: "linear-gradient(180deg, rgba(18, 12, 42, 0.58), rgba(4, 8, 18, 0.92))"
+            condition: "Snow",
+            description: "Snowfall and cold wintry conditions.",
+            icon: "fa-snowflake",
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(15, 40, 65, 0.45), rgba(5, 13, 25, 0.86))"
         };
     }
+
 
     return {
         condition: "Unknown",
