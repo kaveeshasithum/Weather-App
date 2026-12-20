@@ -8,14 +8,7 @@ const DEFAULT_CITY = "Colombo";
 const SRI_LANKA_CENTER = [7.8731, 80.7718];
 const SRI_LANKA_ZOOM = 7;
 
-const SL_MAJOR_CITIES = [
-    { name: "Colombo", lat: 6.9271, lon: 79.8612 },
-    { name: "Kandy", lat: 7.2906, lon: 80.6337 },
-    { name: "Galle", lat: 6.0535, lon: 80.2210 },
-    { name: "Jaffna", lat: 9.6615, lon: 80.0255 },
-    { name: "Nuwara Eliya", lat: 6.9497, lon: 80.7891 },
-    { name: "Trincomalee", lat: 8.5874, lon: 81.2152 }
-];
+
 
 let currentUnit = "C"; // "C" or "F"
 let lastWeatherPayload = null;
