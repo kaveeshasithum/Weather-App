@@ -25,6 +25,16 @@ let activeMarker = null;
 // ==========================================================
 // WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
 // ==========================================================
+function getWeatherInfo(code) {
+    if (code === 0) {
+        return {
+            condition: "Clear Sky",
+            description: "Clear skies with bright sunshine and good visibility.",
+            icon: "fa-sun",
+            background: "sunny.jpg",
+            overlay: "linear-gradient(180deg, rgba(28, 18, 4, 0.32), rgba(7, 15, 28, 0.86))"
+        };
+    }
 
     if (code === 1 || code === 2) {
         return {
