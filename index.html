@@ -149,7 +149,26 @@
                         </div>
                     </div>
 
-             
+                    <!-- Interactive Sri Lanka Map Card -->
+                    <div class="panel-card map-panel flex-grow-1">
+                        <div class="panel-header mb-1">
+                            <h4 class="mb-0">
+                                <i class="fa-solid fa-map-location-dot me-2 text-info"></i>Sri Lanka Weather Map
+                            </h4>
+                            <button type="button" class="btn map-reset-btn" id="resetSriLankaBtn" title="Focus on Sri Lanka">
+                                <i class="fa-solid fa-rotate-left me-1"></i>Sri Lanka
+                            </button>
+                        </div>
+                        <p class="map-hint mb-2">
+                            Click a city pin below, on the map, or tap any spot to load weather.
+                        </p>
+                        <div id="weatherMap" class="weather-map-box"></div>
+
+                        <!-- Quick Sri Lanka Cities Strip -->
+                        <div class="sl-quick-cities mt-3" id="slQuickCities"></div>
+                    </div>
+                </div>
+            </div>
 
             <!-- Right Analytics Column -->
             <div class="col-lg-8 d-flex">
@@ -271,3 +290,4 @@
 </body>
 
 </html>
+
