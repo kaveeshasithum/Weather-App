@@ -106,14 +106,7 @@ function getWeatherInfo(code) {
         };
     }
 
-    return {
-        condition: "Unknown",
-        description: "Weather details are currently unavailable.",
-        icon: "fa-cloud",
-        background: "cloudy.jpg",
-        overlay: "linear-gradient(180deg, rgba(4, 15, 28, 0.48), rgba(4, 10, 20, 0.88))"
-    };
-}
+
 
 // ==========================================================
 // UNIT, AQI, SMART TIP & UI HELPERS
