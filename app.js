@@ -137,6 +137,13 @@ function formatSunTime(isoStr, timeZone) {
     });
 }
 
+function formatAqi(aqiVal) {
+    if (typeof aqiVal !== "number" || Number.isNaN(aqiVal)) return "--";
+    const rounded = Math.round(aqiVal);
+    if (rounded <= 50) return `${rounded} (Good)`;
+    if (rounded <= 100) return `${rounded} (Moderate)`;
+    return `${rounded} (Fair)`;
+}
 
 function buildSmartTip(current, uvMax, rainMax) {
     const code = current.weather_code;
