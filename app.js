@@ -172,14 +172,19 @@ function setText(id, text) {
     if (el) el.textContent = text;
 }
 
+function setLoadingState(isLoading) {
+    const searchButton = document.getElementById("searchButton");
+    const locationButton = document.getElementById("locationButton");
+    const statusLabel = document.getElementById("statusLabel");
 
-    if (locationButton) locationButton.disabled = isLoading;
-
-    if (statusLabel) {
-        statusLabel.innerHTML = isLoading
-            ? '<i class="fa-solid fa-spinner fa-spin me-1"></i>Updating...'
-            : '<i class="fa-solid fa-circle-dot me-1"></i>Live Weather';
+    if (searchButton) {
+        searchButton.disabled = isLoading;
+        searchButton.innerHTML = isLoading
+            ? '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
+            : '<i class="fa-solid fa-arrow-right"></i>';
     }
+
+
 }
 
 // ==========================================================
