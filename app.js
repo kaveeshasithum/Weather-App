@@ -184,7 +184,13 @@ function setLoadingState(isLoading) {
             : '<i class="fa-solid fa-arrow-right"></i>';
     }
 
+    if (locationButton) locationButton.disabled = isLoading;
 
+    if (statusLabel) {
+        statusLabel.innerHTML = isLoading
+            ? '<i class="fa-solid fa-spinner fa-spin me-1"></i>Updating...'
+            : '<i class="fa-solid fa-circle-dot me-1"></i>Live Weather';
+    }
 }
 
 // ==========================================================
