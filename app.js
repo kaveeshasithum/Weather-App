@@ -126,6 +126,16 @@ function formatTemp(tempC) {
     return `${Math.round(tempC)}°C`;
 }
 
+function formatSunTime(isoStr, timeZone) {
+    if (!isoStr) return "--:--";
+    const dateObj = new Date(isoStr);
+    if (Number.isNaN(dateObj.getTime())) return isoStr.split("T")[1]?.slice(0, 5) || "--:--";
+    return dateObj.toLocaleTimeString(undefined, {
+        hour: "2-digit",
+        minute: "2-digit",
+        ...(timeZone ? { timeZone } : {})
+    });
+}
 
 function formatAqi(aqiVal) {
     if (typeof aqiVal !== "number" || Number.isNaN(aqiVal)) return "--";
