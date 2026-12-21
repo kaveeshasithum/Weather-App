@@ -167,6 +167,10 @@ function buildSmartTip(current, uvMax, rainMax) {
     return "Comfortable weather conditions for outdoor plans and commuting.";
 }
 
+function setText(id, text) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+}
 
 function setLoadingState(isLoading) {
     const searchButton = document.getElementById("searchButton");
