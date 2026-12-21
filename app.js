@@ -193,9 +193,6 @@ function setLoadingState(isLoading) {
     }
 }
 
-// ==========================================================
-// STORAGE HELPERS (RECENT & FAVORITES)
-// ==========================================================
 function readList(key) {
     try {
         const raw = localStorage.getItem(key);
