@@ -86,6 +86,15 @@ function getWeatherInfo(code) {
         };
     }
 
+    if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        return {
+            condition: "Snow",
+            description: "Snowfall and cold wintry conditions.",
+            icon: "fa-snowflake",
+            background: "cloudy.jpg",
+            overlay: "linear-gradient(180deg, rgba(15, 40, 65, 0.45), rgba(5, 13, 25, 0.86))"
+        };
+    }
 
     if ([95, 96, 99].includes(code)) {
         return {
