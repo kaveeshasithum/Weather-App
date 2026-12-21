@@ -145,27 +145,7 @@ function formatAqi(aqiVal) {
     return `${rounded} (Fair)`;
 }
 
-function buildSmartTip(current, uvMax, rainMax) {
-    const code = current.weather_code;
-    const isDay = current.is_day === 1;
 
-    if ([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99].includes(code) || (rainMax ?? 0) >= 60) {
-        return "Carry an umbrella or raincoat and allow extra travel time.";
-    }
-    if (isDay && typeof uvMax === "number" && uvMax >= 7) {
-        return "High UV today — wear sunglasses, a hat, and sunscreen outdoors.";
-    }
-    if (current.temperature_2m >= 32) {
-        return "Warm conditions — stay hydrated and seek shade during midday hours.";
-    }
-    if (current.temperature_2m <= 16) {
-        return "Cooler temperatures — a light jacket or hoodie is recommended.";
-    }
-    if (!isDay) {
-        return "Calm evening/night conditions — pleasant for a relaxed walk or indoor rest.";
-    }
-    return "Comfortable weather conditions for outdoor plans and commuting.";
-}
 
 function setText(id, text) {
     const el = document.getElementById(id);
