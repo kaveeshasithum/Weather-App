@@ -158,9 +158,7 @@ function buildSmartTip(current, uvMax, rainMax) {
     if (current.temperature_2m >= 32) {
         return "Warm conditions — stay hydrated and seek shade during midday hours.";
     }
-    if (current.temperature_2m <= 16) {
-        return "Cooler temperatures — a light jacket or hoodie is recommended.";
-    }
+
     if (!isDay) {
         return "Calm evening/night conditions — pleasant for a relaxed walk or indoor rest.";
     }
