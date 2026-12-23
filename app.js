@@ -172,7 +172,18 @@ function setText(id, text) {
     if (el) el.textContent = text;
 }
 
-f
+function setLoadingState(isLoading) {
+    const searchButton = document.getElementById("searchButton");
+    const locationButton = document.getElementById("locationButton");
+    const statusLabel = document.getElementById("statusLabel");
+
+    if (searchButton) {
+        searchButton.disabled = isLoading;
+        searchButton.innerHTML = isLoading
+            ? '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>'
+            : '<i class="fa-solid fa-arrow-right"></i>';
+    }
+
     if (locationButton) locationButton.disabled = isLoading;
 
     if (statusLabel) {
