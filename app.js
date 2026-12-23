@@ -170,12 +170,7 @@ function buildSmartTip(current, uvMax, rainMax) {
 function setText(id, text) {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
-}
-
-function setLoadingState(isLoading) {
-    const searchButton = document.getElementById("searchButton");
-    const locationButton = document.getElementById("locationButton");
-    const statusLabel = document.getElementById("statusLabel");
+}.getElementById("statusLabel");
 
     if (searchButton) {
         searchButton.disabled = isLoading;
