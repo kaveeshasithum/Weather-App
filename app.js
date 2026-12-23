@@ -193,17 +193,6 @@ function setLoadingState(isLoading) {
     }
 }
 
-// ==========================================================
-// STORAGE HELPERS (RECENT & FAVORITES)
-// ==========================================================
-function readList(key) {
-    try {
-        const raw = localStorage.getItem(key);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-    } catch {
-        return [];
-    }
 }
 
 function writeList(key, list) {
