@@ -165,12 +165,7 @@ function buildSmartTip(current, uvMax, rainMax) {
         return "Calm evening/night conditions — pleasant for a relaxed walk or indoor rest.";
     }
     return "Comfortable weather conditions for outdoor plans and commuting.";
-}
 
-function setText(id, text) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-}
 
 function setLoadingState(isLoading) {
     const searchButton = document.getElementById("searchButton");
