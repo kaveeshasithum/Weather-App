@@ -96,16 +96,6 @@ function getWeatherInfo(code) {
         };
     }
 
-    if ([95, 96, 99].includes(code)) {
-        return {
-            condition: "Thunderstorm",
-            description: "Thunderstorms with heavy rain and gusty winds.",
-            icon: "fa-cloud-bolt",
-            background: "rain.jpg",
-            overlay: "linear-gradient(180deg, rgba(18, 12, 42, 0.58), rgba(4, 8, 18, 0.92))"
-        };
-    }
-
 
 // ==========================================================
 // UNIT, AQI, SMART TIP & UI HELPERS
