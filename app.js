@@ -46,15 +46,6 @@ function getWeatherInfo(code) {
         };
     }
 
-    if (code === 3) {
-        return {
-            condition: "Cloudy",
-            description: "Overcast skies with dense cloud cover.",
-            icon: "fa-cloud",
-            background: "cloudy.jpg",
-            overlay: "linear-gradient(180deg, rgba(15, 23, 42, 0.55), rgba(4, 10, 20, 0.90))"
-        };
-    }
 
     if ([45, 48].includes(code)) {
         return {
