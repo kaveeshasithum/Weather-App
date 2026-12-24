@@ -56,15 +56,6 @@ function getWeatherInfo(code) {
         };
     }
 
-    if ([45, 48].includes(code)) {
-        return {
-            condition: "Fog",
-            description: "Reduced visibility due to mist or fog patches.",
-            icon: "fa-smog",
-            background: "cloudy.jpg",
-            overlay: "linear-gradient(180deg, rgba(30, 41, 59, 0.55), rgba(6, 12, 22, 0.90))"
-        };
-    }
 
     if ([51, 53, 55, 56, 57].includes(code)) {
         return {
