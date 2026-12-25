@@ -5,6 +5,8 @@ const RECENT_KEY = "atmosphere_pro_recent_cities_full_v1";
 const FAVORITES_KEY = "atmosphere_pro_favorite_cities_full_v1";
 const DEFAULT_CITY = "Colombo";
 
+const SRI_LANKA_CENTER = [7.8731, 80.7718];
+const SRI_LANKA_ZOOM = 7;
 
 
 let currentUnit = "C"; // "C" or "F"
