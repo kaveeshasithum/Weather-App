@@ -11,7 +11,8 @@ const SRI_LANKA_ZOOM = 7;
 
 let currentUnit = "C"; // "C" or "F"
 let lastWeatherPayload = null;
-
+let leafletMap = null;
+let activeMarker = null;
 
 // ==========================================================
 // WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
