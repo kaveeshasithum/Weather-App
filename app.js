@@ -58,6 +58,15 @@ function getWeatherInfo(code) {
         };
     }
 
+    if ([51, 53, 55, 56, 57].includes(code)) {
+        return {
+            condition: "Drizzle",
+            description: "Light, intermittent drizzle across the area.",
+            icon: "fa-cloud-rain",
+            background: "rain.jpg",
+            overlay: "linear-gradient(180deg, rgba(8, 35, 54, 0.45), rgba(4, 12, 24, 0.88))"
+        };
+    }
 
     if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code)) {
         return {
