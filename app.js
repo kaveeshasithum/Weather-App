@@ -2,21 +2,22 @@
 // CONSTANTS & STATE
 // ==========================================================
 const RECENT_KEY = "atmosphere_pro_recent_cities_full_v1";
+const FAVORITES_KEY = "atmosphere_pro_favorite_cities_full_v1";
+const DEFAULT_CITY = "Colombo";
 
+const SRI_LANKA_CENTER = [7.8731, 80.7718];
+const SRI_LANKA_ZOOM = 7;
+
+
+let currentUnit = "C"; // "C" or "F"
+let lastWeatherPayload = null;
+let leafletMap = null;
+let activeMarker = null;
 
 // ==========================================================
 // WEATHER CODE MAPPING (DYNAMIC PICTURES & OVERLAY TINTS)
 // ==========================================================
-function getWeatherInfo(code) {
-    if (code === 0) {
-        return {
-            condition: "Clear Sky",
-            description: "Clear skies with bright sunshine and good visibility.",
-            icon: "fa-sun",
-            background: "sunny.jpg",
-            overlay: "linear-gradient(180deg, rgba(28, 18, 4, 0.32), rgba(7, 15, 28, 0.86))"
-        };
-    }
+
 
     if (code === 1 || code === 2) {
         return {
