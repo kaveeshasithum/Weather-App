@@ -667,10 +667,7 @@ body::before {
     border-color: rgba(0, 210, 255, 0.28);
 }
 
-.daily-day {
-    font-weight: 600;
-    white-space: nowrap;
-}
+
 
 .daily-icon {
     color: #fcd34d;
