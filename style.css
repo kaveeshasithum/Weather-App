@@ -672,7 +672,11 @@ body::before {
     white-space: nowrap;
 }
 
-
+.daily-icon {
+    color: #fcd34d;
+    text-align: center;
+    font-size: 1.08rem;
+}
 
 .daily-cond {
     color: var(--text-dim);
