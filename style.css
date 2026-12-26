@@ -642,11 +642,7 @@ body::before {
     margin-top: 2px;
 }
 
-.daily-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
+
 
 .daily-row {
     display: grid;
