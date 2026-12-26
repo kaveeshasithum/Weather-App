@@ -686,7 +686,11 @@ body::before {
     white-space: nowrap;
 }
 
-
+.daily-temps {
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: right;
+}
 
 .daily-low {
     color: var(--text-dim);
