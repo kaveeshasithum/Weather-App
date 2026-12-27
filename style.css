@@ -697,10 +697,7 @@ body::before {
     margin-left: 6px;
 }
 
-.app-footer {
-    color: var(--text-dim);
-    font-size: 0.8rem;
-}
+
 
 /* ==================================================
    RESPONSIVE BREAKPOINTS
