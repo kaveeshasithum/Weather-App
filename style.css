@@ -692,10 +692,7 @@ body::before {
     text-align: right;
 }
 
-.daily-low {
-    color: var(--text-dim);
-    margin-left: 6px;
-}
+
 
 .app-footer {
     color: var(--text-dim);
