@@ -678,7 +678,13 @@ body::before {
     font-size: 1.08rem;
 }
 
-
+.daily-cond {
+    color: var(--text-dim);
+    font-size: 0.82rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
 
 .daily-temps {
     font-weight: 600;
